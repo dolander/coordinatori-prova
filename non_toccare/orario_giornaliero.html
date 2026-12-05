@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[PROVA] Orario Giornaliero Coordinatori — Mugello</title>
+<style>
+  :root{
+    /* stessi colori delle altre app (reperibilità, rubrica, dashboard) */
+    --blu-piatra: #1d3b53;
+    --blu-piatra-2: #2c5a7c;
+    --azzurro: #4f8fb0;
+    --azzurro-chiaro: #eaf3f7;
+    --carta: #fbfaf7;
+    --inchiostro: #1c2530;
+    --grigio: #5c6b78;
+    --grigio-chiaro: #dde4e9;
+    --ok: #3f7d5c;
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    /* colori del foglio, ripresi dal file Excel "Orario Coordinatori" */
+    --xl-blu: #1F4E78; --xl-blu-chiaro: #D9E1F2; --pesca: #FCE4D6; --oro: #FFE699;
+    --bordo: #9BA7B4; --sel: #1a73e8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--carta);
+    color: var(--inchiostro);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app{ max-width: 1560px; margin: 0 auto; padding: 28px 22px 60px; }
+
+  /* ===== intestazione e toolbar (come le altre app) ===== */
+  .masthead{
+    border-bottom: 3px solid var(--blu-piatra);
+    padding-bottom: 16px; margin-bottom: 20px;
+    display:flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  }
+  .masthead .ente{ text-transform: uppercase; letter-spacing: .09em; font-size: 12.5px; color: var(--grigio); font-weight: 600; }
+  .masthead h1{ font-family: var(--font-display); font-weight: 600; font-size: 27px; margin: 4px 0 2px; color: var(--blu-piatra); letter-spacing: .01em; }
+  .masthead .sotto{ color: var(--grigio); font-size: 13.5px; }
+  .masthead .badge-conteggio{
+    font-family: var(--font-mono); font-size: 12px; color: var(--blu-piatra-2);
+    background: var(--azzurro-chiaro); border: 1px solid var(--azzurro); border-radius: 4px;
+    padding: 4px 9px; text-align: right; line-height: 1.4;
+  }
+  .toolbar{
+    display:flex; align-items:center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px; padding: 12px 14px;
+    background: white; border: 1px solid var(--grigio-chiaro); border-radius: 10px;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .nav-mese{ display:flex; align-items:center; gap:6px; }
+  .toolbar select{
+    font-family: var(--font-ui); font-size: 13.5px; padding: 7px 8px;
+    border: 1px solid var(--grigio-chiaro); border-radius: 7px; background: white; color: var(--inchiostro); cursor:pointer;
+  }
+  .spacer{ flex: 1; }
+  .stato{ font-size: 12px; color: var(--ok); display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  .stato::before{ content:""; flex:none; width:7px; height:7px; border-radius:50%; background: var(--ok); }
+  .stato.pend{ color:#8a6a00; } .stato.pend::before{ background:#c9a227; }
+  .stato.err{ color:#a4432b; font-weight:600; white-space:normal; } .stato.err::before{ background:#a4432b; }
+
+  .btn{
+    font-family: var(--font-ui); font-size: 13.5px; font-weight: 600;
+    border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid transparent;
+    transition: transform .06s ease, filter .15s; white-space: nowrap;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn-primary{ background: var(--blu-piatra); color: white; }
+  .btn-primary:hover{ filter: brightness(1.12); }
+  .btn-secondary{ background: white; color: var(--blu-piatra); border-color: var(--grigio-chiaro); }
+  .btn-secondary:hover{ background: var(--azzurro-chiaro); }
+  .btn-danger-outline{ background:white; color:#a4432b; border-color:#e5c3b6; }
+  .btn-danger-outline:hover{ background:#fbeee9; }
+  .icon-btn{
+    font-size: 18px; line-height: 1; width: 34px; height: 34px; border-radius: 7px; cursor:pointer;
+    border: 1px solid var(--grigio-chiaro); background: white; color: var(--blu-piatra);
+  }
+  .icon-btn:hover{ background: var(--azzurro-chiaro); }
+
+  .menu-strumenti{ position:relative; }
+  .dropdown-strumenti{
+    display:none; position:absolute; top:calc(100% + 6px); right:0; z-index:40;
+    background:white; border:1px solid var(--grigio-chiaro); border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,.1); padding:6px; min-width:230px;
+  }
+  .menu-strumenti.aperto .dropdown-strumenti{ display:block; }
+  .dropdown-strumenti a{
+    display:block; padding:8px 10px; border-radius:6px; font-size:13px;
+    color: var(--inchiostro); text-decoration:none; white-space:nowrap;
+  }
+  .dropdown-strumenti a:hover{ background: var(--azzurro-chiaro); color: var(--blu-piatra); }
+
+  .banner{ margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; display:none; line-height:1.5; }
+  .banner.vis{ display:block; }
+  .banner.warn{ background:#fff8ee; border:1px solid #e8c98a; color:#7a5a00; }
+  .banner.err{ background:#fbeee9; border:1px solid #e5c3b6; color:#8a3a24; }
+
+  /* ===== foglio stile Excel ===== */
+  .foglio{ background:#fff; border:1px solid var(--grigio-chiaro); border-radius: 10px; overflow:auto; max-height: calc(100vh - 120px); }
+  .intest1{ background: var(--xl-blu); color:#fff; font-weight:bold; text-align:center; padding:6px; font-size:14px; letter-spacing:.02em; }
+  .intest2{ font-weight:bold; text-align:center; padding:6px; font-size:16px; color: var(--inchiostro); }
+  table{ border-collapse:separate; border-spacing:0; font-size:13px; }
+  th,td{ border-right:1px solid var(--bordo); border-bottom:1px solid var(--bordo); text-align:center; padding:0; }
+  thead th{ position:sticky; background: var(--xl-blu-chiaro); z-index:5; }
+  thead tr.r1 th{ top:0; height:24px; border-top:1px solid var(--bordo); }
+  thead tr.r2 th{ top:25px; height:20px; font-weight:normal; font-size:11px; }
+  th.nome,td.nome{
+    position:sticky; left:0; z-index:6; background:#fff; text-align:left; padding:2px 8px;
+    min-width:200px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-left:1px solid var(--bordo);
+  }
+  thead th.nome{ z-index:8; background: var(--xl-blu-chiaro); }
+  thead th.we{ background: var(--pesca); }
+  thead th.fe{ background: var(--oro); }
+  thead th.oggi{ background: var(--xl-blu); color:#fff; }
+  td.g{ width:34px; min-width:34px; height:26px; cursor:pointer; position:relative; font-weight:600; user-select:none; }
+  td.g.we{ background: var(--pesca); }
+  td.g.fe{ background: var(--oro); }
+  td.g.sel{ box-shadow: inset 0 0 0 2px var(--sel); background-image: linear-gradient(rgba(26,115,232,.13),rgba(26,115,232,.13)); }
+  td.g.pend::before{ content:""; position:absolute; left:2px; bottom:2px; width:5px; height:5px; border-radius:50%; background:#e8a317; }
+  .sola-lettura td.g{ cursor:default; }
+  tr.gruppo td{ background: var(--azzurro-chiaro); font-weight:bold; text-align:left; padding:3px 8px; color: var(--blu-piatra); border-left:1px solid var(--bordo); }
+  tr.gruppo td.nome{ background: var(--azzurro-chiaro); font-family: var(--font-display); }
+  tfoot td{ background:#f7f9fc; font-size:11px; color:#374151; height:20px; }
+  tfoot td.nome{ background:#f7f9fc; font-weight:bold; }
+  td.vuoto{ padding:20px; text-align:center; color: var(--grigio); font-size:14px; }
+
+  /* sigle */
+  .s-F{ color:#C00000; font-weight:bold; }
+  .s-L{ color:#8a8f98; font-weight:normal; }
+  .s-P{ color:#1d4ed8; }
+  .s-A{ color:#b45309; }
+  .s-RO{ color:#6d28d9; font-size:12px; }
+  .s-AGG{ color:#047857; font-size:11px; }
+  .rep{ position:absolute; top:1px; right:1px; font-size:8px; line-height:10px; padding:0 2px; border-radius:3px; background:#7c3aed; color:#fff; font-weight:bold; }
+
+  /* legenda, aiuto, piè di pagina */
+  .legenda{ margin: 12px 0 0; display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color: var(--inchiostro); align-items:center; }
+  .legenda b{ display:inline-block; min-width:30px; text-align:center; border:1px solid var(--bordo); background:#fff; padding:1px 3px; }
+  .legenda .cam{ display:inline-block; width:16px; height:12px; border:1px solid var(--bordo); vertical-align:middle; margin-right:4px; }
+  .footer-nota{ font-size: 12px; color: var(--grigio); margin-top: 14px; line-height: 1.5; }
+  .footer-nota a{ color: var(--blu-piatra-2); font-weight: 600; text-decoration: underline; }
+  .footer-credito{ font-size: 11px; color: #9aa5ac; margin-top: 10px; font-style: italic; }
+
+  /* palette sigle */
+  #palette{ position:absolute; z-index:50; background:#fff; border:1px solid var(--grigio-chiaro); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.16); padding:8px; display:none; width:236px; }
+  #palette.vis{ display:block; }
+  #palette .titolo{ font-size:12px; color: var(--grigio); margin-bottom:6px; }
+  #palette .griglia{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+  #palette button{ font-family: var(--font-ui); font-size:14px; padding:6px 0; font-weight:bold; border:1px solid var(--grigio-chiaro); border-radius:7px; background:#fff; cursor:pointer; }
+  #palette button:hover{ background: var(--azzurro-chiaro); }
+  #palette button small{ display:block; font-weight:normal; font-size:10px; color: var(--grigio); }
+  #palette .riga{ display:flex; gap:4px; margin-top:6px; }
+  #palette .riga button{ flex:1; font-weight:600; font-size:12.5px; color: var(--blu-piatra); }
+
+  .solo-stampa{ display:none; }
+
+  @media print{
+    @page{ size: A4 landscape; margin: 7mm; }
+    *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body{ background:#fff; }
+    #app{ max-width:none; padding:0; margin:0; }
+    .masthead,.toolbar,.banner,#palette,.footer-nota,.footer-credito{ display:none !important; }
+    .foglio{ max-height:none; overflow:visible; border:none; border-radius:0; }
+    table{ width:100%; font-size:10px; table-layout:fixed; }
+    th.nome,td.nome{ position:static; min-width:0; width:40mm; max-width:none; font-size:10px; padding:1px 3px; }
+    thead th{ position:static; }
+    thead tr.r1 th{ height:14px; }
+    thead tr.r2 th{ height:12px; font-size:7px; }
+    thead th.oggi{ background: var(--xl-blu-chiaro); color: var(--inchiostro); }
+    td.g{ width:auto; min-width:0; height:20px; }
+    td.g.sel{ box-shadow:none; background-image:none; }
+    td.g.pend::before{ display:none; }
+    .rep{ font-size:5px; line-height:6px; padding:0 1px; }
+    tfoot td{ height:12px; font-size:8px; }
+    .legenda{ margin:4px 0 0; font-size:9px; }
+    .solo-stampa{ display:block; font-size:8px; color:#555; margin-top:3px; text-align:right; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#c2410c;color:#fff;font:600 13px/1.4 -apple-system,Segoe UI,Arial,sans-serif;padding:8px max(16px,env(safe-area-inset-left,0px));text-align:center">AMBIENTE DI PROVA: i dati sono una copia, le modifiche non toccano la versione in uso.</div>
+<div id="app">
+
+  <div class="masthead">
+    <div>
+      <div class="ente">AUSL Toscana Centro - SOS Gestione Infermieristica Mugello</div>
+      <h1>Orario giornaliero coordinatori e staff Direzione</h1>
+      <div class="sotto">Turni di servizio mese per mese, compilabili da tutti, salvati sul foglio condiviso</div>
+    </div>
+    <div class="badge-conteggio" id="badge-conteggio">—</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="nav-mese">
+      <button class="icon-btn" id="btnPrec" title="Mese precedente">‹</button>
+      <select id="selMese" aria-label="Mese"></select>
+      <select id="selAnno" aria-label="Anno"></select>
+      <button class="icon-btn" id="btnSucc" title="Mese successivo">›</button>
+    </div>
+    <button class="btn btn-secondary" id="btnOggi">Oggi</button>
+    <div class="spacer"></div>
+    <span id="stato" class="stato">Caricamento...</span>
+    <button class="btn btn-danger-outline" id="btnRiprova" style="display:none">Riprova salvataggio</button>
+    <button class="btn btn-secondary" id="btnAggiorna" title="Ricarica dal foglio condiviso (vedi le modifiche dei colleghi)">↻ Aggiorna</button>
+    <div class="menu-strumenti" id="menuStrumenti">
+      <button class="btn btn-secondary" id="btnMenu" title="Schema di reperibilità, rubrica e dashboard turni">🔗 Altri strumenti ▾</button>
+      <div class="dropdown-strumenti">
+        <a href="../reperibilita_coordinatori.html" target="_blank" rel="noopener">📅 Schema di reperibilità</a>
+        <a href="rubrica_coordinatori.html" target="_blank" rel="noopener">📇 Rubrica coordinatori</a>
+        <a href="dashboard_turni.html" target="_blank" rel="noopener">📊 Dashboard turni</a>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btnStampa">Genera PDF ↓</button>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="foglio" id="foglio">
+    <div class="intest1">AUSL TOSCANA CENTRO - SOS GESTIONE INFERMIERISTICA MUGELLO</div>
+    <div class="intest2" id="titolo">ORARIO COORDINATORI</div>
+    <table id="tabella"></table>
+  </div>
+
+  <div class="legenda" id="legenda"></div>
+  <div class="solo-stampa" id="piedeStampa"></div>
+
+  <div class="footer-nota">
+    <b>Come si compila:</b> clicca una casella e scegli la sigla. Da tastiera, con una casella selezionata:
+    <b>L M P F A</b>, <b>R</b> = RO, <b>G</b> = AGG, <b>Canc</b> = svuota, frecce per spostarsi.
+    Per più giorni insieme (es. una settimana di ferie) trascina col mouse o usa <b>Maiusc + clic</b> / <b>Maiusc + frecce</b>.
+    Le modifiche si salvano da sole sul foglio condiviso (pallino arancione nella casella = in attesa di salvataggio).
+    Chi compare nella griglia si decide dalla <a href="rubrica_coordinatori.html" target="_blank" rel="noopener">rubrica</a> (casella "Orario giornaliero").
+    "Genera PDF" apre la stampa: scegli "Salva come PDF".
+  </div>
+  <div class="footer-credito" id="footer-credito"></div>
+
+</div>
+
+<div id="palette" role="dialog" aria-label="Scegli sigla">
+  <div class="titolo" id="paletteTitolo"></div>
+  <div class="griglia" id="paletteGriglia"></div>
+  <div class="riga">
+    <button data-sigla="">✕ Svuota</button>
+    <button id="paletteChiudi">Chiudi</button>
+  </div>
+</div>
+
+<script>
+// Stesso Apps Script già collegato allo schema di reperibilità, alla rubrica
+// e alla dashboard (fogli "Turni", "Coordinatori", "Orario", "OrarioLog").
+const API_URL = 'https://script.google.com/macros/s/AKfycbwAJI-jy4AE_Y3Db2SYbUJRMh-UHvpXC8VMmUBAtCYGqAeOsKYzNEvq5Wca68nYynyM/exec';
+
+// Aggiorna qui il numero (e la data) quando fai modifiche rilevanti all'app.
+// 1.0.1 (5 dic 2026): chiave modifiche. Il salvataggio richiede la parola
+// chiave condivisa (verificata solo in Code.gs); la pagina la chiede la prima
+// volta e la ricorda su questo PC (stessa memoria della rubrica). Senza chiave
+// le modifiche restano in attesa, non vanno perse.
+// 1.0.0 (3 dic 2026, prima bozza 27 set): prima versione. Griglia mensile come il file Excel
+// "Orario Coordinatori 2026"; nominativi dalla rubrica (casella "Orario
+// giornaliero"); turni agganciati all'ID della rubrica; reperibilità in
+// sola lettura dal foglio Turni; salvataggio automatico con registro modifiche.
+const APP_VERSION = '1.0.1';
+const APP_DATA_AGGIORNAMENTO = '5 dicembre 2026';
+const APP_AUTORE = 'Enrico Dolabelli';
+const VERSIONE = 'v' + APP_VERSION + ' (' + APP_DATA_AGGIORNAMENTO + ')';
+
+const SIGLE = ['L','M','P','F','A','RO','AGG'];
+const DESCR = {L:'Libero',M:'Mattina',P:'Pomeriggio',F:'Ferie',A:'Assenza',RO:'Recupero ore',AGG:'Aggiornamento'};
+const TASTI = {l:'L',m:'M',p:'P',f:'F',a:'A',r:'RO',g:'AGG'};
+const CATEGORIE = ['Coordinatori','Staff Direzione','Altri servizi']; // i "Numeri utili" della rubrica non entrano mai nell'orario
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const GG = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const FASCE = {mattina:'mattina',pomeriggio:'pomeriggio',notte:'notte'};
+
+let mese = chiaveMese(new Date());          // 'AAAA-MM'
+let dati = null;                            // {coordinatori, orario, turni}
+let persone = [];                           // righe visibili, in ordine
+let solaLettura = false;
+let coda = {};                              // modifiche in attesa: 'mese|id|giorno' -> {...}
+let timerSalva = null, inVolo = false, erroreSalvataggio = false;
+let sel = null;                             // {a:{r,c}, f:{r,c}}
+let trascinando = false;
+let ultimoCaricamento = 0;
+let nGiorni = 30;
+
+// ---------------------------------------------------------------- utilità
+function pad(n){ return String(n).padStart(2,'0'); }
+function chiaveMese(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function ora(d){ d=d||new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function dataLunga(d){ d=new Date(d); return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()+' '+d.getFullYear()+' alle '+ora(d); }
+
+function pasqua(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
+        g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+        l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31),gi=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,gi);
+}
+function festivita(y){
+  const f={};
+  [['01-01','Capodanno'],['01-06','Epifania'],['04-25','Festa della Liberazione'],['05-01','Festa del Lavoro'],
+   ['06-02','Festa della Repubblica'],['08-10','San Lorenzo (patrono)'],['08-15','Ferragosto'],['11-01','Ognissanti'],
+   ['12-08','Immacolata'],['12-25','Natale'],['12-26','Santo Stefano']].forEach(([k,n])=>f[y+'-'+k]=n);
+  const p=pasqua(y); f[iso(p)]='Pasqua';
+  const pm=new Date(p); pm.setDate(pm.getDate()+1); f[iso(pm)]="Lunedì dell'Angelo";
+  return f;
+}
+
+// ---------------------------------------------------------------- cache locale (sola lettura se la rete è giù)
+function salvaCache(){
+  try{ localStorage.setItem('orario_'+mese, JSON.stringify({quando:Date.now(), dati})); }catch(e){}
+}
+function leggiCache(m){
+  try{ const s=localStorage.getItem('orario_'+m); return s?JSON.parse(s):null; }catch(e){ return null; }
+}
+
+// ---------------------------------------------------------------- stato / banner
+function setStato(testo, tipo){
+  const el=document.getElementById('stato');
+  el.textContent=testo; el.className='stato'+(tipo?' '+tipo:'');
+  document.getElementById('btnRiprova').style.display = erroreSalvataggio ? '' : 'none';
+}
+function banner(tipo, html){
+  const b=document.getElementById('banner');
+  if(!tipo){ b.className='banner'; b.innerHTML=''; return; }
+  b.className='banner vis '+tipo; b.innerHTML=html;
+}
+
+// ---------------------------------------------------------------- caricamento
+async function carica(){
+  if(!API_URL || API_URL.indexOf('INCOLLA')===0){
+    dati={coordinatori:[],orario:{},turni:{}}; solaLettura=true;
+    banner('err','<b>Configurazione mancante:</b> apri questo file con un editor di testo e incolla in <code>API_URL</code> lo stesso indirizzo /exec usato in reperibilita_coordinatori.html.');
+    setStato('Non collegato','err'); render(); return;
+  }
+  setStato('Caricamento…','pend');
+  const meseRichiesto = mese;
+  try{
+    const r = await fetch(API_URL+'?orario='+meseRichiesto+'&t='+Date.now());
+    const j = await r.json();
+    if(j.ok===false) throw new Error(j.errore||'errore del server');
+    if(meseRichiesto!==mese) return;           // l'utente ha già cambiato mese
+    dati = {coordinatori:j.coordinatori||[], orario:j.orario||{}, turni:j.turni||{}};
+    solaLettura=false; ultimoCaricamento=Date.now();
+    applicaCodaAiDati();
+    salvaCache(); banner(null);
+    if(!erroreSalvataggio) setStato('Dati aggiornati alle '+ora(),'ok');
+  }catch(err){
+    if(meseRichiesto!==mese) return;
+    const c=leggiCache(meseRichiesto);
+    solaLettura=true;
+    if(c){
+      dati=c.dati;
+      banner('warn','<b>Foglio condiviso non raggiungibile.</b> Stai vedendo la copia salvata su questo PC il '+esc(dataLunga(c.quando))+'. Le modifiche sono disattivate finché la connessione non torna (poi premi ↻ Aggiorna).');
+    }else{
+      dati={coordinatori:[],orario:{},turni:{}};
+      banner('err','<b>Impossibile caricare i dati</b> ('+esc(err.message)+') e nessuna copia salvata per questo mese su questo PC. Riprova con ↻ Aggiorna.');
+    }
+    setStato('Non collegato','err');
+  }
+  render();
+}
+
+// le modifiche non ancora salvate restano visibili anche dopo un ricaricamento
+function applicaCodaAiDati(){
+  Object.values(coda).forEach(v=>{
+    if(v.mese!==mese) return;
+    if(!dati.orario[v.id]) dati.orario[v.id]=Array(31).fill('');
+    dati.orario[v.id][v.giorno-1]=v.sigla;
+  });
+}
+
+function valore(pid,g){
+  const r=dati.orario[pid]; return r ? (r[g-1]||'') : '';
+}
+
+// ---------------------------------------------------------------- disegno
+function render(){
+  const [y,m]=mese.split('-').map(Number);
+  nGiorni=new Date(y,m,0).getDate();
+  const fest=festivita(y);
+  const oggi=iso(new Date());
+  document.getElementById('titolo').textContent='ORARIO COORDINATORI - '+MESI[m-1].toUpperCase()+' '+y;
+  document.getElementById('selMese').value=String(m);
+  assicuraAnno(y); document.getElementById('selAnno').value=String(y);
+  document.getElementById('foglio').classList.toggle('sola-lettura', solaLettura);
+
+  persone=(dati.coordinatori||[]).filter(p=>p.partecipa_orario && p.id && p.categoria!=='Numeri utili').sort((a,b)=>{
+    const ca=CATEGORIE.indexOf(a.categoria), cb=CATEGORIE.indexOf(b.categoria);
+    if(ca!==cb) return (ca<0?9:ca)-(cb<0?9:cb);
+    return (a.cognome+' '+a.nome).localeCompare(b.cognome+' '+b.nome,'it');
+  });
+
+  // info colonne
+  const col=[];
+  for(let g=1;g<=nGiorni;g++){
+    const d=new Date(y,m-1,g), k=iso(d), dow=d.getDay();
+    col[g]={k, dow, fest:fest[k]||'', we:(dow===0||dow===6), oggi:k===oggi};
+  }
+
+  // reperibilità: cognome (maiuscolo) -> giorno -> [fasce]
+  const rep={};
+  for(let g=1;g<=nGiorni;g++){
+    const t=dati.turni&&dati.turni[col[g].k]; if(!t) continue;
+    Object.keys(FASCE).forEach(f=>{
+      const chi=String(t[f]||'').trim().toUpperCase(); if(!chi) return;
+      (rep[chi]=rep[chi]||{}); (rep[chi][g]=rep[chi][g]||[]).push(FASCE[f]);
+    });
+  }
+
+  let h='<thead><tr class="r1"><th class="nome">Nominativo</th>';
+  for(let g=1;g<=nGiorni;g++) h+='<th class="'+clsCol(col[g])+'" title="'+esc(col[g].fest)+'">'+g+'</th>';
+  h+='</tr><tr class="r2"><th class="nome"></th>';
+  for(let g=1;g<=nGiorni;g++) h+='<th class="'+clsCol(col[g])+'" title="'+esc(col[g].fest)+'">'+GG[col[g].dow]+'</th>';
+  h+='</tr></thead><tbody>';
+
+  if(!persone.length){
+    h+='<tr><td class="vuoto" colspan="'+(nGiorni+1)+'">'+
+      (solaLettura?'Nessun dato disponibile.':'Nessun nominativo abilitato. Nella rubrica spunta "Turni giornalieri" per le persone da inserire.')+'</td></tr>';
+  }
+  let catPrec=null;
+  persone.forEach((p,r)=>{
+    const cat=CATEGORIE.indexOf(p.categoria)>=0?p.categoria:'Coordinatori';
+    if(cat!==catPrec){ h+='<tr class="gruppo"><td class="nome">'+esc(cat)+'</td><td colspan="'+nGiorni+'"></td></tr>'; catPrec=cat; }
+    const nomin=p.cognome+' '+(p.nome||'');
+    const repP=rep[String(p.cognome||'').trim().toUpperCase()]||{};
+    h+='<tr><td class="nome" title="'+esc(nomin+(p.reparto?' - '+p.reparto:''))+'"><b>'+esc(p.cognome)+'</b> '+esc(p.nome||'')+'</td>';
+    for(let g=1;g<=nGiorni;g++){
+      const v=valore(p.id,g);
+      const pend=coda[mese+'|'+p.id+'|'+g]?' pend':'';
+      const rp=repP[g];
+      const tip=nomin+' - '+g+' '+MESI[m-1].toLowerCase()+': '+(v?v+' ('+DESCR[v]+')':'vuoto')+
+        (col[g].fest?' - '+col[g].fest:'')+(rp?' | Reperibilità: '+rp.join(', '):'');
+      h+='<td class="g '+clsCol(col[g])+(v?' s-'+v:'')+pend+'" data-r="'+r+'" data-c="'+g+'" title="'+esc(tip)+'">'+
+         esc(v)+(rp?'<span class="rep">R</span>':'')+'</td>';
+    }
+    h+='</tr>';
+  });
+  h+='</tbody>';
+
+  if(persone.length){
+    const conta=s=>{ const out=[]; for(let g=1;g<=nGiorni;g++){ let n=0; persone.forEach(p=>{ if(s.includes(valore(p.id,g))) n++; }); out.push(n); } return out; };
+    const righe=[['In servizio mattina (M)',conta(['M'])],['In servizio pomeriggio (P)',conta(['P'])],['Assenti (F / A)',conta(['F','A'])]];
+    h+='<tfoot>';
+    righe.forEach(([lab,v])=>{
+      h+='<tr><td class="nome">'+lab+'</td>';
+      for(let g=1;g<=nGiorni;g++) h+='<td class="'+clsCol(col[g])+'">'+(v[g-1]||'')+'</td>';
+      h+='</tr>';
+    });
+    h+='</tfoot>';
+  }
+
+  document.getElementById('tabella').innerHTML=h;
+  if(sel && (sel.f.r>=persone.length || sel.f.c>nGiorni)) sel=null;
+  evidenzia();
+  document.getElementById('piedeStampa').textContent='Stampato il '+dataLunga(new Date())+'  ·  Realizzato da '+APP_AUTORE+'  ·  '+VERSIONE;
+  aggiornaBadge();
+}
+
+function aggiornaBadge(){
+  const b=document.getElementById('badge-conteggio');
+  if(!persone.length){ b.textContent='—'; return; }
+  const per=CATEGORIE.map(cat=>{ const n=persone.filter(p=>(CATEGORIE.indexOf(p.categoria)>=0?p.categoria:'Coordinatori')===cat).length; return n?n+' '+cat:null; }).filter(Boolean).join(', ');
+  b.textContent=persone.length+' person'+(persone.length===1?'a':'e')+' in orario: '+per;
+}
+
+function clsCol(c){ return (c.fest?'fe':(c.we?'we':''))+(c.oggi?' oggi':''); }
+
+function assicuraAnno(y){
+  const s=document.getElementById('selAnno');
+  if(![...s.options].some(o=>o.value===String(y))){
+    const o=document.createElement('option'); o.value=String(y); o.textContent=String(y); s.appendChild(o);
+    [...s.options].sort((a,b)=>a.value-b.value).forEach(x=>s.appendChild(x));
+  }
+}
+
+function legenda(){
+  let h='';
+  SIGLE.forEach(s=>{ h+='<span><b class="s-'+s+'">'+s+'</b> '+DESCR[s]+'</span>'; });
+  h+='<span><span class="cam" style="background:var(--pesca)"></span>Sabato / domenica</span>';
+  h+='<span><span class="cam" style="background:var(--oro)"></span>Festività (compreso San Lorenzo)</span>';
+  h+='<span><span class="rep" style="position:static;font-size:10px;padding:0 3px">R</span> In reperibilità quel giorno</span>';
+  document.getElementById('legenda').innerHTML=h;
+}
+
+// ---------------------------------------------------------------- selezione
+function rett(){
+  if(!sel) return null;
+  return {r1:Math.min(sel.a.r,sel.f.r), r2:Math.max(sel.a.r,sel.f.r), c1:Math.min(sel.a.c,sel.f.c), c2:Math.max(sel.a.c,sel.f.c)};
+}
+function cella(r,c){ return document.querySelector('td.g[data-r="'+r+'"][data-c="'+c+'"]'); }
+function evidenzia(){
+  document.querySelectorAll('td.g.sel').forEach(td=>td.classList.remove('sel'));
+  const q=rett(); if(!q) return;
+  for(let r=q.r1;r<=q.r2;r++) for(let c=q.c1;c<=q.c2;c++){ const td=cella(r,c); if(td) td.classList.add('sel'); }
+}
+function muovi(dr,dc,estendi){
+  if(!sel) return;
+  const r=Math.max(0,Math.min(persone.length-1,sel.f.r+dr));
+  const c=Math.max(1,Math.min(nGiorni,sel.f.c+dc));
+  sel = estendi ? {a:sel.a, f:{r,c}} : {a:{r,c}, f:{r,c}};
+  evidenzia();
+  const td=cella(r,c); if(td) td.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+// ---------------------------------------------------------------- modifica
+function impostaSigla(sigla){
+  if(solaLettura || !sel) return;
+  const q=rett(); let n=0;
+  for(let r=q.r1;r<=q.r2;r++){
+    const p=persone[r]; if(!p) continue;
+    for(let c=q.c1;c<=q.c2;c++){
+      if(valore(p.id,c)===sigla) continue;
+      if(!dati.orario[p.id]) dati.orario[p.id]=Array(31).fill('');
+      dati.orario[p.id][c-1]=sigla;
+      coda[mese+'|'+p.id+'|'+c]={mese, id:p.id, giorno:c, sigla, nominativo:(p.cognome+' '+(p.nome||'')).trim()};
+      n++;
+    }
+  }
+  const singola = q.r1===q.r2 && q.c1===q.c2;
+  render();
+  if(singola) muovi(0,1,false);   // come in Excel: dopo aver scritto passa al giorno dopo
+  if(n) pianifica();
+}
+
+function pianifica(){
+  clearTimeout(timerSalva);
+  const n=Object.keys(coda).length;
+  if(n) setStato(n+(n===1?' modifica in attesa…':' modifiche in attesa…'),'pend');
+  timerSalva=setTimeout(salvaOra,900);
+}
+
+// ---------------------------------------------------------------- chiave modifiche (1.0.1)
+// Stessa chiave e stesso nome di memoria della rubrica.
+const CHIAVE_KEY='coordinatori-chiave-modifiche';
+function leggiChiave(){ try{ return localStorage.getItem(CHIAVE_KEY)||''; }catch(e){ return ''; } }
+function salvaChiave(v){ try{ if(v) localStorage.setItem(CHIAVE_KEY,v); else localStorage.removeItem(CHIAVE_KEY); }catch(e){} }
+function chiediChiave(codice){
+  const msg = codice==='chiave_errata'
+    ? 'Chiave modifiche non valida. Inseriscila di nuovo:'
+    : 'Per salvare serve la chiave modifiche.\nLa chiede una sola volta: poi questo PC la ricorda.';
+  let v=prompt(msg);
+  if(v===null) return null;
+  v=v.trim(); if(!v) return null;
+  salvaChiave(v); return v;
+}
+
+async function salvaOra(){
+  clearTimeout(timerSalva);
+  if(inVolo){ pianifica(); return; }
+  const invio=Object.entries(coda).map(([k,v])=>({k,v:{...v}}));
+  if(!invio.length) return;
+  inVolo=true;
+  setStato('Salvataggio di '+invio.length+(invio.length===1?' modifica…':' modifiche…'),'pend');
+  try{
+    let j=null;
+    for(let tentativo=1; tentativo<=3; tentativo++){
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({azione:'salva_orario', chiave:leggiChiave(), modifiche:invio.map(x=>x.v)})});
+      j=await r.json();
+      if(j.codice!=='chiave_mancante' && j.codice!=='chiave_errata') break;
+      if(j.codice==='chiave_errata') salvaChiave('');
+      if(tentativo===3 || !chiediChiave(j.codice)){ j.errore='serve la chiave modifiche'; break; }
+    }
+    if(!j.ok) throw new Error(j.errore||'errore sconosciuto');
+    // tolgo dalla coda solo ciò che non è stato ri-modificato durante l'invio
+    invio.forEach(x=>{ if(coda[x.k] && coda[x.k].sigla===x.v.sigla) delete coda[x.k]; });
+    erroreSalvataggio=false;
+    salvaCache();
+    setStato('Salvato sul foglio condiviso alle '+ora(),'ok');
+  }catch(err){
+    erroreSalvataggio=true;
+    setStato('Errore di salvataggio: '+err.message+'. Le modifiche restano in attesa.','err');
+  }finally{
+    inVolo=false;
+    render();
+    if(Object.keys(coda).length && !erroreSalvataggio) pianifica();
+  }
+}
+
+// ---------------------------------------------------------------- palette
+function apriPalette(){
+  if(solaLettura || !sel) return;
+  const q=rett(); const td=cella(sel.f.r,sel.f.c); if(!td) return;
+  const n=(q.r2-q.r1+1)*(q.c2-q.c1+1);
+  const p=persone[sel.f.r];
+  document.getElementById('paletteTitolo').textContent = n>1
+    ? n+' caselle selezionate'
+    : p.cognome+' - '+sel.f.c+' '+MESI[Number(mese.slice(5))-1].toLowerCase();
+  const pal=document.getElementById('palette');
+  pal.classList.add('vis');
+  const b=td.getBoundingClientRect();
+  let x=b.left+window.scrollX, yy=b.bottom+window.scrollY+4;
+  if(x+pal.offsetWidth>window.scrollX+document.documentElement.clientWidth-8) x=window.scrollX+document.documentElement.clientWidth-pal.offsetWidth-8;
+  if(b.bottom+pal.offsetHeight+8>window.innerHeight) yy=b.top+window.scrollY-pal.offsetHeight-4;
+  pal.style.left=Math.max(8,x)+'px'; pal.style.top=Math.max(8,yy)+'px';
+}
+function chiudiPalette(){ document.getElementById('palette').classList.remove('vis'); }
+
+// ---------------------------------------------------------------- navigazione mesi
+async function vaiA(nuovo){
+  if(Object.keys(coda).length) await salvaOra();
+  chiudiPalette(); sel=null; mese=nuovo; carica();
+}
+function spostaMese(d){
+  const [y,m]=mese.split('-').map(Number);
+  vaiA(chiaveMese(new Date(y,m-1+d,1)));
+}
+
+// ---------------------------------------------------------------- eventi
+function init(){
+  document.getElementById('footer-credito').textContent='Realizzato da '+APP_AUTORE+' — v'+APP_VERSION+' (aggiornato il '+APP_DATA_AGGIORNAMENTO+')';
+  const sm=document.getElementById('selMese');
+  MESI.forEach((n,i)=>{ const o=document.createElement('option'); o.value=String(i+1); o.textContent=n; sm.appendChild(o); });
+  const sa=document.getElementById('selAnno');
+  const y0=new Date().getFullYear();
+  for(let y=2026;y<=y0+1;y++){ const o=document.createElement('option'); o.value=String(y); o.textContent=String(y); sa.appendChild(o); }
+  sm.onchange=sa.onchange=()=>vaiA(sa.value+'-'+pad(sm.value));
+  document.getElementById('btnPrec').onclick=()=>spostaMese(-1);
+  document.getElementById('btnSucc').onclick=()=>spostaMese(1);
+  document.getElementById('btnOggi').onclick=()=>vaiA(chiaveMese(new Date()));
+  document.getElementById('btnAggiorna').onclick=async()=>{ if(Object.keys(coda).length) await salvaOra(); carica(); };
+  document.getElementById('btnRiprova').onclick=()=>{ erroreSalvataggio=false; salvaOra(); };
+  document.getElementById('btnStampa').onclick=()=>{ chiudiPalette(); sel=null; evidenzia(); render(); window.print(); };
+
+  const menu=document.getElementById('menuStrumenti');
+  document.getElementById('btnMenu').onclick=e=>{ e.stopPropagation(); menu.classList.toggle('aperto'); };
+  document.addEventListener('click',()=>menu.classList.remove('aperto'));
+
+  // palette
+  const pg=document.getElementById('paletteGriglia');
+  SIGLE.forEach(s=>{ const b=document.createElement('button'); b.dataset.sigla=s; b.className='s-'+s; b.innerHTML=s+'<small>'+DESCR[s]+'</small>'; pg.appendChild(b); });
+  document.getElementById('palette').addEventListener('mousedown',e=>e.stopPropagation());
+  document.getElementById('palette').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-sigla]'); if(!b) return;
+    const q=rett(); const multipla=q && (q.r1!==q.r2||q.c1!==q.c2);
+    impostaSigla(b.dataset.sigla);
+    if(multipla) chiudiPalette(); else apriPalette();
+  });
+  document.getElementById('paletteChiudi').onclick=chiudiPalette;
+
+  // selezione col mouse (clic, trascinamento, Maiusc+clic)
+  const tab=document.getElementById('tabella');
+  tab.addEventListener('mousedown',e=>{
+    const td=e.target.closest('td.g'); if(!td) return;
+    e.preventDefault();
+    const pos={r:Number(td.dataset.r), c:Number(td.dataset.c)};
+    sel = (e.shiftKey && sel) ? {a:sel.a, f:pos} : {a:pos, f:pos};
+    trascinando=true; chiudiPalette(); evidenzia();
+  });
+  tab.addEventListener('mouseover',e=>{
+    if(!trascinando) return;
+    const td=e.target.closest('td.g'); if(!td) return;
+    sel={a:sel.a, f:{r:Number(td.dataset.r), c:Number(td.dataset.c)}}; evidenzia();
+  });
+  document.addEventListener('mouseup',()=>{ if(trascinando){ trascinando=false; apriPalette(); } });
+  document.addEventListener('mousedown',e=>{ if(!e.target.closest('#tabella')) chiudiPalette(); });
+
+  // tastiera
+  document.addEventListener('keydown',e=>{
+    if(!sel || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.target.tagName==='SELECT') return;
+    const k=e.key;
+    if(k==='ArrowRight'){ e.preventDefault(); chiudiPalette(); muovi(0,1,e.shiftKey); }
+    else if(k==='ArrowLeft'){ e.preventDefault(); chiudiPalette(); muovi(0,-1,e.shiftKey); }
+    else if(k==='ArrowDown'){ e.preventDefault(); chiudiPalette(); muovi(1,0,e.shiftKey); }
+    else if(k==='ArrowUp'){ e.preventDefault(); chiudiPalette(); muovi(-1,0,e.shiftKey); }
+    else if(k==='Escape'){ chiudiPalette(); sel=null; evidenzia(); }
+    else if(k==='Enter'){ e.preventDefault(); apriPalette(); }
+    else if(k==='Delete'||k==='Backspace'){ e.preventDefault(); chiudiPalette(); impostaSigla(''); }
+    else if(TASTI[k.toLowerCase()]){ e.preventDefault(); chiudiPalette(); impostaSigla(TASTI[k.toLowerCase()]); }
+  });
+
+  // se torno sulla pagina dopo un po', ricarico (vedo le modifiche dei colleghi)
+  window.addEventListener('focus',()=>{
+    if(!Object.keys(coda).length && !inVolo && Date.now()-ultimoCaricamento>60000 && !solaLettura) carica();
+  });
+  window.addEventListener('beforeunload',e=>{
+    if(Object.keys(coda).length){ e.preventDefault(); e.returnValue=''; }
+  });
+
+  legenda();
+  carica();
+}
+init();
+</script>
+</body>
+</html>

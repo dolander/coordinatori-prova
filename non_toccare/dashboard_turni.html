@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[PROVA] Dashboard turni coordinatori — Mugello</title>
+<style>
+  :root{
+    --blu-piatra: #1d3b53;
+    --blu-piatra-2: #2c5a7c;
+    --azzurro: #4f8fb0;
+    --azzurro-chiaro: #eaf3f7;
+    --carta: #fbfaf7;
+    --inchiostro: #1c2530;
+    --grigio: #5c6b78;
+    --grigio-chiaro: #dde4e9;
+    --ok: #3f7d5c;
+    --male: #a4432b;
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--carta);
+    color: var(--inchiostro);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app{
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 22px 80px;
+  }
+
+  .masthead{
+    border-bottom: 3px solid var(--blu-piatra);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .masthead .ente{
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    font-size: 12.5px;
+    color: var(--grigio);
+    font-weight: 600;
+  }
+  .masthead h1{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 27px;
+    margin: 4px 0 2px;
+    color: var(--blu-piatra);
+    letter-spacing: .01em;
+  }
+  .masthead .sotto{ color: var(--grigio); font-size: 13.5px; }
+  .masthead .badge-periodo{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--blu-piatra-2);
+    background: var(--azzurro-chiaro);
+    border: 1px solid var(--azzurro);
+    border-radius: 4px;
+    padding: 4px 9px;
+    white-space: nowrap;
+  }
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+  }
+  .toolbar label{ font-size: 12.5px; color: var(--grigio); display:flex; align-items:center; gap:7px; }
+  .toolbar select{
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--blu-piatra);
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+    padding: 6px 10px;
+    background: white;
+    cursor:pointer;
+  }
+  .toolbar .switch-riga{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--grigio); }
+  .toolbar .spacer{ flex: 1 1 auto; }
+  .toolbar .stato-salvataggio{
+    font-size: 12px;
+    color: var(--ok);
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    white-space:nowrap;
+  }
+  .toolbar .stato-salvataggio .dot{ width:7px;height:7px;border-radius:50%;background: var(--ok); }
+  .toolbar .stato-salvataggio.errore{ color: var(--male); }
+  .toolbar .stato-salvataggio.errore .dot{ background: var(--male); }
+
+  .btn{
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .06s ease, filter .15s;
+    white-space: nowrap;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn-secondary{ background: white; color: var(--blu-piatra); border-color: var(--grigio-chiaro); }
+  .btn-secondary:hover{ background: var(--azzurro-chiaro); }
+
+  .menu-strumenti{ position:relative; }
+  .dropdown-strumenti{
+    position:absolute; top:calc(100% + 6px); left:0; z-index:20;
+    background:white; border:1px solid var(--grigio-chiaro); border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,.1); padding:6px; min-width:210px;
+  }
+  .dropdown-strumenti a{
+    display:block; padding:8px 10px; border-radius:6px; font-size:13px;
+    color: var(--inchiostro); text-decoration:none; white-space:nowrap;
+  }
+  .dropdown-strumenti a:hover{ background: var(--azzurro-chiaro); color: var(--blu-piatra); }
+
+  .info-box{
+    background: #fff8ee;
+    border: 1px solid #e8c98a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: #7a6a4a;
+    line-height: 1.5;
+  }
+  .info-box b{ color:#8a5a00; }
+  .errore-box{
+    background: #fbeee9;
+    border: 1px solid #e5c3b6;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--male);
+    line-height: 1.5;
+  }
+
+  .tabella-wrap{
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+  table.tab-dashboard{ width:100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+  table.tab-dashboard th, table.tab-dashboard td{ padding: 8px 10px; text-align:right; white-space:nowrap; }
+  table.tab-dashboard th.col-nome, table.tab-dashboard td.col-nome{ text-align:left; }
+  table.tab-dashboard thead tr.riga-gruppo th{
+    background: var(--blu-piatra);
+    color: white;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid rgba(255,255,255,.25);
+  }
+  table.tab-dashboard thead tr.riga-colonna th{
+    background: var(--blu-piatra-2);
+    color: white;
+    font-weight: 600;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    padding-top: 5px;
+    padding-bottom: 7px;
+  }
+  table.tab-dashboard tbody td{ border-bottom: 1px solid #eef1f3; font-variant-numeric: tabular-nums; }
+  table.tab-dashboard tbody tr:last-child td{ border-bottom:none; }
+  table.tab-dashboard tbody tr:hover td{ background: #f7fafb; }
+  table.tab-dashboard td.col-nome .cognome{ font-weight:700; color: var(--blu-piatra); }
+  table.tab-dashboard td.col-nome .nome{ color: var(--grigio); font-size: 11.5px; margin-left:5px; }
+  table.tab-dashboard td.col-nome .nota-uscita{ display:block; color:#a48334; font-size:10.5px; font-style:italic; margin-top:1px; }
+  table.tab-dashboard td.diff-pos{ color: var(--ok); font-weight:700; }
+  table.tab-dashboard td.diff-neg{ color: var(--male); font-weight:700; }
+  table.tab-dashboard td.diff-zero{ color: var(--grigio); }
+  table.tab-dashboard tfoot td{ padding: 9px 10px; font-weight:700; border-top: 2px solid var(--grigio-chiaro); background:#f7fafb; }
+  table.tab-dashboard tfoot td.col-nome{ color: var(--blu-piatra); }
+  .col-separatore{ border-left: 1px solid var(--grigio-chiaro); }
+
+  .legenda{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    font-size: 12px;
+    color: var(--grigio);
+    margin: 4px 0 24px;
+    align-items:center;
+  }
+
+  .footer-nota{ font-size: 12px; color: var(--grigio); margin-top: 10px; line-height: 1.5; }
+  .footer-nota a{ color: var(--blu-piatra-2); font-weight: 600; text-decoration: underline; }
+  .footer-nota a:hover{ color: var(--blu-piatra); }
+  .footer-credito{ font-size: 11px; color: #9aa5ac; margin-top: 10px; font-style: italic; }
+
+  @media (max-width: 640px){
+    .masthead{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#c2410c;color:#fff;font:600 13px/1.4 -apple-system,Segoe UI,Arial,sans-serif;padding:8px max(16px,env(safe-area-inset-left,0px));text-align:center">AMBIENTE DI PROVA: i dati sono una copia, le modifiche non toccano la versione in uso.</div>
+<div id="app">
+
+  <div class="masthead">
+    <div>
+      <div class="ente">AUSL Toscana Centro - SOS Gestione Infermieristica Mugello</div>
+      <h1>Dashboard turni coordinatori</h1>
+      <div class="sotto">Turni di pronta disponibilità svolti a confronto con lo schema previsto</div>
+    </div>
+    <div class="badge-periodo" id="badge-periodo">—</div>
+  </div>
+
+  <div class="toolbar no-print">
+    <label>Anno
+      <select id="anno-select"></select>
+    </label>
+    <div class="spacer"></div>
+    <div class="stato-salvataggio" id="stato-salvataggio"><span class="dot"></span><span id="stato-testo">Caricamento...</span></div>
+    <button class="btn btn-secondary" id="btn-aggiorna" title="Ricarica i dati più recenti dal foglio condiviso">↻ Aggiorna</button>
+    <div class="menu-strumenti">
+      <button class="btn btn-secondary" id="btn-menu-strumenti" title="Schema di reperibilità, rubrica e orario giornaliero">🔗 Altri strumenti ▾</button>
+      <div class="dropdown-strumenti" id="dropdown-strumenti" style="display:none;">
+        <a href="../reperibilita_coordinatori.html" target="_blank" rel="noopener">📅 Schema di reperibilità</a>
+        <a href="rubrica_coordinatori.html" target="_blank" rel="noopener">📇 Rubrica coordinatori</a>
+        <a href="orario_giornaliero.html" target="_blank" rel="noopener">🗓 Orario giornaliero</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box no-print" id="info-stagione" style="display:none;"></div>
+  <div class="errore-box no-print" id="info-errore" style="display:none;"></div>
+
+  <div class="tabella-wrap">
+    <table class="tab-dashboard">
+      <thead>
+        <tr class="riga-gruppo">
+          <th rowspan="2" class="col-nome">Coordinatore</th>
+          <th colspan="2">Infrasettimanale</th>
+          <th colspan="2" class="col-separatore">Weekend</th>
+          <th colspan="3" class="col-separatore">Totale</th>
+        </tr>
+        <tr class="riga-colonna">
+          <th>Svolti</th><th>Previsti</th>
+          <th class="col-separatore">Svolti</th><th>Previsti</th>
+          <th class="col-separatore">Svolti</th><th>Previsti</th><th>Diff.</th>
+        </tr>
+      </thead>
+      <tbody id="tab-body"></tbody>
+      <tfoot><tr id="tab-footer"></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="legenda no-print">
+    <span>"Svolti": blocchi di turno già trascorsi, presi dai dati realmente registrati sul foglio (comprese le modifiche/scambi). "Previsti": il totale programmato per l'intero periodo/anno selezionato, sempre visibile fin da subito.</span>
+  </div>
+  <div class="legenda no-print" style="margin-top:-16px;">
+    <span>"Previsti": stesso conteggio calcolato sullo schema originale, non sui dati modificati.</span>
+  </div>
+  <div class="legenda no-print" style="margin-top:-16px;">
+    <span>"Diff.": Svolti meno Previsti. Prima dell'avvio stagione è sempre negativo o zero (nulla è ancora trascorso); da lì in poi segnala quanto manca, per ciascuno, al totale programmato.</span>
+  </div>
+
+  <div class="footer-nota no-print">
+    I conteggi si basano sullo schema di reperibilità e sulla rubrica coordinatori. Questa dashboard è di sola lettura: per correggere un turno vai nell'app reperibilità.
+  </div>
+  <div class="footer-credito no-print" id="footer-credito"></div>
+
+</div>
+
+<script id="data-bundle" type="application/json">{"schedule": {"2026-10-01": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-10-02": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-10-03": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-10-04": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-10-05": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-10-06": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-10-07": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-10-08": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-10-09": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-10-10": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-10-11": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-10-12": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-10-13": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-10-14": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-10-15": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-10-16": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-10-17": {"mattina": null, "pomeriggio": "PACINI", "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-10-18": {"mattina": "PACINI", "pomeriggio": "PACINI", "notte": "PACINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-10-19": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-10-20": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-10-21": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-10-22": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-10-23": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-10-24": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-10-25": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-10-26": {"mattina": null, "pomeriggio": null, "notte": "NESI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-10-27": {"mattina": null, "pomeriggio": null, "notte": "NESI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-10-28": {"mattina": null, "pomeriggio": null, "notte": "NESI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-10-29": {"mattina": null, "pomeriggio": null, "notte": "NESI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-10-30": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-10-31": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-11-01": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": true, "giorno_settimana": "Domenica"}, "2026-11-02": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-11-03": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-11-04": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-11-05": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-11-06": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-11-07": {"mattina": null, "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-11-08": {"mattina": "POLIDORI", "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-11-09": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-11-10": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-11-11": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-11-12": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-11-13": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-11-14": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-11-15": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-11-16": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-11-17": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-11-18": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-11-19": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-11-20": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-11-21": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-11-22": {"mattina": "ANGIONE", "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-11-23": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-11-24": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-11-25": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-11-26": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-11-27": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-11-28": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-11-29": {"mattina": "CINQUEGRANA", "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-11-30": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-12-01": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-12-02": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-12-03": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-12-04": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-12-05": {"mattina": null, "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-12-06": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-12-07": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-12-08": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": true, "giorno_settimana": "Martedì"}, "2026-12-09": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-12-10": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-12-11": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-12-12": {"mattina": null, "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-12-13": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-12-14": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-12-15": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-12-16": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-12-17": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-12-18": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2026-12-19": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2026-12-20": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-12-21": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-12-22": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-12-23": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-12-24": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2026-12-25": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": true, "giorno_settimana": "Venerdì"}, "2026-12-26": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": true, "giorno_settimana": "Sabato"}, "2026-12-27": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2026-12-28": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2026-12-29": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2026-12-30": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2026-12-31": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": true, "giorno_settimana": "Giovedì"}, "2027-01-01": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": true, "giorno_settimana": "Venerdì"}, "2027-01-02": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-01-03": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-01-04": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-01-05": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-01-06": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": true, "giorno_settimana": "Mercoledì"}, "2027-01-07": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-01-08": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-01-09": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-01-10": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-01-11": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-01-12": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-01-13": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-01-14": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-01-15": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-01-16": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-01-17": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-01-18": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-01-19": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-01-20": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-01-21": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-01-22": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-01-23": {"mattina": null, "pomeriggio": "PACINI", "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-01-24": {"mattina": "PACINI", "pomeriggio": "PACINI", "notte": "PACINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-01-25": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-01-26": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-01-27": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-01-28": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-01-29": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-01-30": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-01-31": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-02-01": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-02-02": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-02-03": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-02-04": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-02-05": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-02-06": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-02-07": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-02-08": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-02-09": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-02-10": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-02-11": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-02-12": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-02-13": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-02-14": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-02-15": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-02-16": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-02-17": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-02-18": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-02-19": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-02-20": {"mattina": null, "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-02-21": {"mattina": "POLIDORI", "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-02-22": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-02-23": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-02-24": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-02-25": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-02-26": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-02-27": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-02-28": {"mattina": "ANGIONE", "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-03-01": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-03-02": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-03-03": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-03-04": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-03-05": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-03-06": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-03-07": {"mattina": "CINQUEGRANA", "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-03-08": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-03-09": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-03-10": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-03-11": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-03-12": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-03-13": {"mattina": null, "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-03-14": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-03-15": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-03-16": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-03-17": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-03-18": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-03-19": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-03-20": {"mattina": null, "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-03-21": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-03-22": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-03-23": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-03-24": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-03-25": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-03-26": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-03-27": {"mattina": null, "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-03-28": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": true, "giorno_settimana": "Domenica"}, "2027-03-29": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": true, "giorno_settimana": "Lunedì"}, "2027-03-30": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-03-31": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-04-01": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-04-02": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-04-03": {"mattina": null, "pomeriggio": "VIERI", "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-04-04": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-04-05": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-04-06": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-04-07": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-04-08": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-04-09": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-04-10": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-04-11": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-04-12": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-04-13": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-04-14": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-04-15": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-04-16": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-04-17": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-04-18": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-04-19": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-04-20": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-04-21": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-04-22": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-04-23": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-04-24": {"mattina": null, "pomeriggio": "PACINI", "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-04-25": {"mattina": "PACINI", "pomeriggio": "PACINI", "notte": "PACINI", "festivo": true, "superfestivo": true, "giorno_settimana": "Domenica"}, "2027-04-26": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-04-27": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-04-28": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-04-29": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-04-30": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-05-01": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": true, "giorno_settimana": "Sabato"}, "2027-05-02": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-05-03": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-05-04": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-05-05": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-05-06": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-05-07": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-05-08": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-05-09": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-05-10": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-05-11": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-05-12": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-05-13": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-05-14": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-05-15": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-05-16": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-05-17": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-05-18": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-05-19": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-05-20": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-05-21": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-05-22": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-05-23": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-05-24": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-05-25": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-05-26": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-05-27": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-05-28": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-05-29": {"mattina": null, "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-05-30": {"mattina": "POLIDORI", "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-05-31": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-06-01": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-06-02": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": true, "giorno_settimana": "Mercoledì"}, "2027-06-03": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-06-04": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-06-05": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-06-06": {"mattina": "ANGIONE", "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-06-07": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-06-08": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-06-09": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-06-10": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-06-11": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-06-12": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-06-13": {"mattina": "CINQUEGRANA", "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-06-14": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-06-15": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-06-16": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-06-17": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-06-18": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-06-19": {"mattina": null, "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-06-20": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-06-21": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-06-22": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-06-23": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-06-24": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-06-25": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-06-26": {"mattina": null, "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-06-27": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-06-28": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-06-29": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-06-30": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-07-01": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-07-02": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-07-03": {"mattina": null, "pomeriggio": "VIERI", "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-07-04": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-07-05": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-07-06": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-07-07": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-07-08": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-07-09": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-07-10": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-07-11": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-07-12": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-07-13": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-07-14": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-07-15": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-07-16": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-07-17": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-07-18": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-07-19": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-07-20": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-07-21": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-07-22": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-07-23": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-07-24": {"mattina": null, "pomeriggio": "PACINI", "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-07-25": {"mattina": "PACINI", "pomeriggio": "PACINI", "notte": "PACINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-07-26": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-07-27": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-07-28": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-07-29": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-07-30": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-07-31": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-08-01": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-08-02": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-08-03": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-08-04": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-08-05": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-08-06": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-08-07": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-08-08": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-08-09": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-08-10": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": true, "giorno_settimana": "Martedì"}, "2027-08-11": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-08-12": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-08-13": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-08-14": {"mattina": null, "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-08-15": {"mattina": "POLIDORI", "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": true, "superfestivo": true, "giorno_settimana": "Domenica"}, "2027-08-16": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-08-17": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-08-18": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-08-19": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-08-20": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-08-21": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-08-22": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-08-23": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-08-24": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-08-25": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-08-26": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-08-27": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-08-28": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-08-29": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-08-30": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-08-31": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-09-01": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-09-02": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-09-03": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-09-04": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-09-05": {"mattina": "ANGIONE", "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-09-06": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-09-07": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-09-08": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-09-09": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-09-10": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-09-11": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-09-12": {"mattina": "CINQUEGRANA", "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-09-13": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-09-14": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-09-15": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-09-16": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-09-17": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-09-18": {"mattina": null, "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-09-19": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-09-20": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-09-21": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-09-22": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-09-23": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-09-24": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-09-25": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-09-26": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-09-27": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-09-28": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-09-29": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-09-30": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-10-01": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-10-02": {"mattina": null, "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-10-03": {"mattina": "DELLA VALLE", "pomeriggio": "DELLA VALLE", "notte": "DELLA VALLE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-10-04": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-10-05": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-10-06": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-10-07": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-10-08": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-10-09": {"mattina": null, "pomeriggio": "VIERI", "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-10-10": {"mattina": "VIERI", "pomeriggio": "VIERI", "notte": "VIERI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-10-11": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-10-12": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-10-13": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-10-14": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-10-15": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-10-16": {"mattina": null, "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-10-17": {"mattina": "GUIDOTTI", "pomeriggio": "GUIDOTTI", "notte": "GUIDOTTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-10-18": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-10-19": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-10-20": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-10-21": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-10-22": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-10-23": {"mattina": null, "pomeriggio": "PACINI", "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-10-24": {"mattina": "PACINI", "pomeriggio": "PACINI", "notte": "PACINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-10-25": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-10-26": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-10-27": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-10-28": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-10-29": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-10-30": {"mattina": null, "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-10-31": {"mattina": "DI VAIO", "pomeriggio": "DI VAIO", "notte": "DI VAIO", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-11-01": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": true, "giorno_settimana": "Lunedì"}, "2027-11-02": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-11-03": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-11-04": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-11-05": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-11-06": {"mattina": null, "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-11-07": {"mattina": "DOLABELLI", "pomeriggio": "DOLABELLI", "notte": "DOLABELLI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-11-08": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-11-09": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-11-10": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-11-11": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-11-12": {"mattina": null, "pomeriggio": null, "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-11-13": {"mattina": null, "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-11-14": {"mattina": "POLIDORI", "pomeriggio": "POLIDORI", "notte": "POLIDORI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-11-15": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-11-16": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-11-17": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-11-18": {"mattina": null, "pomeriggio": null, "notte": "DELLA VALLE", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-11-19": {"mattina": null, "pomeriggio": null, "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-11-20": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-11-21": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-11-22": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-11-23": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-11-24": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-11-25": {"mattina": null, "pomeriggio": null, "notte": "VIERI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-11-26": {"mattina": null, "pomeriggio": null, "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-11-27": {"mattina": null, "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-11-28": {"mattina": "PIERINI", "pomeriggio": "PIERINI", "notte": "PIERINI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-11-29": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-11-30": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-12-01": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-12-02": {"mattina": null, "pomeriggio": null, "notte": "GUIDOTTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-12-03": {"mattina": null, "pomeriggio": null, "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-12-04": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-12-05": {"mattina": "ANGIONE", "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-12-06": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-12-07": {"mattina": null, "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-12-08": {"mattina": "CINQUEGRANA", "pomeriggio": "CINQUEGRANA", "notte": "CINQUEGRANA", "festivo": true, "superfestivo": true, "giorno_settimana": "Mercoledì"}, "2027-12-09": {"mattina": null, "pomeriggio": null, "notte": "CINQUEGRANA", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-12-10": {"mattina": null, "pomeriggio": null, "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-12-11": {"mattina": null, "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-12-12": {"mattina": "BONAVITA", "pomeriggio": "BONAVITA", "notte": "BONAVITA", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-12-13": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-12-14": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-12-15": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-12-16": {"mattina": null, "pomeriggio": null, "notte": "PACINI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-12-17": {"mattina": null, "pomeriggio": null, "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-12-18": {"mattina": null, "pomeriggio": "SARTI", "notte": "SARTI", "festivo": false, "superfestivo": false, "giorno_settimana": "Sabato"}, "2027-12-19": {"mattina": "SARTI", "pomeriggio": "SARTI", "notte": "SARTI", "festivo": true, "superfestivo": false, "giorno_settimana": "Domenica"}, "2027-12-20": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-12-21": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-12-22": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-12-23": {"mattina": null, "pomeriggio": null, "notte": "DI VAIO", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-12-24": {"mattina": null, "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}, "2027-12-25": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": true, "giorno_settimana": "Sabato"}, "2027-12-26": {"mattina": "DALLAI", "pomeriggio": "DALLAI", "notte": "DALLAI", "festivo": true, "superfestivo": true, "giorno_settimana": "Domenica"}, "2027-12-27": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Lunedì"}, "2027-12-28": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Martedì"}, "2027-12-29": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Mercoledì"}, "2027-12-30": {"mattina": null, "pomeriggio": null, "notte": "DOLABELLI", "festivo": false, "superfestivo": false, "giorno_settimana": "Giovedì"}, "2027-12-31": {"mattina": null, "pomeriggio": "ANGIONE", "notte": "ANGIONE", "festivo": false, "superfestivo": false, "giorno_settimana": "Venerdì"}}, "coordinatori": [{"cognome": "ANGIONE", "nome": "Mario", "tel1": "", "tel2": ""}, {"cognome": "BONAVITA", "nome": "Claudia", "tel1": "339.6308939", "tel2": ""}, {"cognome": "CINQUEGRANA", "nome": "Elisabetta", "tel1": "392.4578086", "tel2": ""}, {"cognome": "DALLAI", "nome": "Lapo", "tel1": "", "tel2": ""}, {"cognome": "DELLA VALLE", "nome": "Donella", "tel1": "", "tel2": ""}, {"cognome": "DI VAIO", "nome": "Luciana", "tel1": "334.2221863", "tel2": ""}, {"cognome": "DOLABELLI", "nome": "Enrico", "tel1": "331.2325142", "tel2": ""}, {"cognome": "GUIDOTTI", "nome": "Sara", "tel1": "338.4710270", "tel2": ""}, {"cognome": "PACINI", "nome": "Pier Luca", "tel1": "", "tel2": ""}, {"cognome": "PIERINI", "nome": "Michela", "tel1": "", "tel2": ""}, {"cognome": "POLIDORI", "nome": "Claudia", "tel1": "339.3354861", "tel2": ""}, {"cognome": "SARTI", "nome": "Laura", "tel1": "339.6800826", "tel2": "055.293377"}, {"cognome": "VIERI", "nome": "Lisa", "tel1": "328.8996142", "tel2": "335.6138118"}]}</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var BUNDLE = JSON.parse(document.getElementById('data-bundle').textContent);
+  var DEFAULT_SCHEDULE = BUNDLE.schedule;   // schema previsto (da SEED_ROWS), copia locale di riserva
+  var COORDINATORI = BUNDLE.coordinatori;   // [{cognome,nome,tel1,tel2,nota}]
+
+  // ============================================================
+  // Stesso indirizzo usato da reperibilita_coordinatori.html.
+  // Con questa dashboard NON si scrive mai nulla: solo lettura.
+  // ============================================================
+  var API_URL = "https://script.google.com/macros/s/AKfycbwAJI-jy4AE_Y3Db2SYbUJRMh-UHvpXC8VMmUBAtCYGqAeOsKYzNEvq5Wca68nYynyM/exec";
+
+  // Aggiorna qui il numero (e la data) quando fai modifiche rilevanti all'app.
+  // 1.0.9 (3 dic 2026): aggiunto nel menu "🔗 Altri strumenti" il link alla
+  // nuova pagina orario_giornaliero.html. Nessuna modifica ai dati.
+  // 1.0.8 (28 set 2026): copia locale (schedule) allineata alle correzioni
+  // v1.5.7 di reperibilita_coordinatori.html (Dolabelli/Cinquegrana 8
+  // Dicembre 2027 e Sarti/Angione Capodanno 2027-28). Vedi changelog di
+  // reperibilita_coordinatori.html per il dettaglio.
+  // 1.0.7 (28 set 2026): copia locale (schedule) allineata alla rimodulazione
+  // dei turni dal 7/12/2026 al 31/12/2027 fatta in reperibilita_coordinatori.html
+  // e in Code.gs (superfestivo 8/12/2026 spostato a Dolabelli, deroga
+  // Capodanno 31/12-1/1 a Sarti, corretto un bug preesistente sul blocco di
+  // Della Valle a fine marzo 2027). Vedi changelog di reperibilita_coordinatori.html
+  // per il dettaglio completo.
+  // 1.0.5 (25 set 2026): recuperata la regola del pomeriggio prefestivo
+  // infrasettimanale su 5 date che l'avevano persa in un ricalcolo a cascata
+  // fatto in un'altra chat il 24/09 (24/12/2026, 31/12/2026, 30/04/2027,
+  // 07/12/2027, 24/12/2027) — vedi changelog di reperibilita_coordinatori.html.
+  // 1.0.2 (14 set 2026): il link allo schema di reperibilità e alla rubrica
+  // non è più in fondo alla pagina ma in un menu a tendina "🔗 Altri
+  // strumenti" in toolbar, come nell'app reperibilità.
+  // 1.0.1 (14 set 2026): file spostato nella sottocartella non_toccare/,
+  // accanto a rubrica_coordinatori.html; il link allo schema di reperibilità
+  // è diventato "../reperibilita_coordinatori.html" (un livello sopra).
+  // 1.0.0 (14 set 2026): prima versione. Confronta i turni realmente svolti
+  // (dal foglio condiviso) con lo schema previsto (SEED_ROWS via Code.gs, con
+  // ripiego sulla copia locale se il backend non è ancora aggiornato con la
+  // chiave "previsti"). Conteggio a blocchi (non a singolo turno), coerente
+  // con il modello infrasettimanale/weekend delle altre due app.
+  // 1.0.4 (24 set 2026): tolto il confronto "fino ad oggi vs intero periodo"
+  // (checkbox rimossa). "Previsti" mostra sempre il totale programmato per il
+  // periodo/anno selezionato, fin da subito. "Svolti" resta puramente
+  // cronologico (zero prima dell'avvio stagione, poi si riempie blocco per
+  // blocco): così si vede sia la programmazione iniziale sia come evolve nel
+  // tempo con gli scambi turno.
+  // 1.0.3 (24 set 2026): "Svolti" non aspetta più l'avvio ufficiale della
+  // stagione (01/10/2026) per mostrare dati: prima dell'avvio, mostra subito
+  // la programmazione attuale sul foglio Turni (che coincide con "Previsti"
+  // finché nessuno cambia un turno). Dall'avvio in poi torna al conteggio
+  // cronologico normale (solo blocchi già trascorsi). Aggiornata anche la
+  // copia locale di riserva (schedule e coordinatori) per allinearla alla
+  // nuova alternanza/rotazione superfestivi di reperibilita_coordinatori.html.
+  var APP_VERSION = '1.0.9';
+  var APP_DATA_AGGIORNAMENTO = '3 dicembre 2026';
+  var APP_AUTORE = 'Enrico Dolabelli';
+  document.getElementById('footer-credito').textContent =
+    'Realizzato da ' + APP_AUTORE + ' — v' + APP_VERSION + ' (aggiornato il ' + APP_DATA_AGGIORNAMENTO + ')';
+
+  var previstiSchedule = null;   // schema previsto, per i conteggi "Previsti"
+  var turniSchedule = null;      // dati realmente registrati, per i conteggi "Svolti"
+  var coordinatori = COORDINATORI;
+  var connesso = false;
+
+  function pad2(n){ return (n<10 ? '0' : '') + n; }
+  function isoDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+  function oggiISO(){ return isoDate(new Date()); }
+
+  function setStato(testo, ok){
+    var el = document.getElementById('stato-salvataggio');
+    document.getElementById('stato-testo').textContent = testo;
+    el.classList.toggle('errore', !ok);
+  }
+
+  // ---------- Caricamento dati ----------
+  function loadData(){
+    setStato('Aggiornamento dal foglio condiviso...', true);
+    document.getElementById('info-errore').style.display = 'none';
+    fetch(API_URL)
+      .then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
+      .then(function(data){
+        turniSchedule = data && data.turni ? data.turni : null;
+        previstiSchedule = (data && data.previsti) ? data.previsti : DEFAULT_SCHEDULE;
+        if (data && Array.isArray(data.coordinatori) && data.coordinatori.length){
+          coordinatori = data.coordinatori;
+        }
+        if (!turniSchedule){ throw new Error('Risposta senza dati turni'); }
+        connesso = true;
+        setStato('Sincronizzato con il foglio condiviso', true);
+        render();
+      })
+      .catch(function(err){
+        console.error(err);
+        connesso = false;
+        turniSchedule = null;
+        previstiSchedule = DEFAULT_SCHEDULE;
+        setStato('Impossibile raggiungere il foglio condiviso', false);
+        document.getElementById('info-errore').style.display = 'block';
+        document.getElementById('info-errore').textContent =
+          'Impossibile raggiungere il foglio condiviso: questa dashboard calcola i turni "svolti" dai dati realmente registrati, quindi senza connessione non può mostrare conteggi affidabili. Verifica la connessione e premi "Aggiorna".';
+        render();
+      });
+  }
+
+  document.getElementById('btn-aggiorna').addEventListener('click', loadData);
+
+  // Menu "Altri strumenti" (schema reperibilità + rubrica coordinatori)
+  document.getElementById('btn-menu-strumenti').addEventListener('click', function(e){
+    e.stopPropagation();
+    var dd = document.getElementById('dropdown-strumenti');
+    dd.style.display = (dd.style.display === 'none') ? 'block' : 'none';
+  });
+  document.addEventListener('click', function(){
+    document.getElementById('dropdown-strumenti').style.display = 'none';
+  });
+
+  // ---------- Rilevamento blocchi di turno ----------
+  // Un blocco è una sequenza di giorni consecutivi dello stesso tipo
+  // (infrasettimanale = lun-gio, weekend = ven-sab-dom) assegnati alla
+  // stessa persona in "notte" (che nel modello di rotazione è sempre il
+  // riferimento del blocco, mai spezzato). Stesso criterio usato nelle
+  // altre due app per costruire l'alternanza.
+  function tipoGiorno(dow){
+    if (dow >= 1 && dow <= 4) return 'infra';   // lunedì-giovedì
+    if (dow === 5 || dow === 6 || dow === 0) return 'weekend'; // ven-sab-dom
+    return null;
+  }
+  function giornoSuccessivo(key){
+    var d = new Date(key + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    return isoDate(d);
+  }
+  function rilevaBlocchi(sched){
+    if (!sched) return [];
+    var chiavi = Object.keys(sched).sort();
+    var blocchi = [];
+    var attuale = null;
+    chiavi.forEach(function(k){
+      var rec = sched[k];
+      if (!rec){ attuale = null; return; }
+      var dow = new Date(k + 'T00:00:00').getDay();
+      var tipo = tipoGiorno(dow);
+      var persona = rec.notte || null;
+      if (!tipo || !persona){ attuale = null; return; }
+      if (attuale && attuale.tipo === tipo && attuale.persona === persona && giornoSuccessivo(attuale.fine) === k){
+        attuale.fine = k;
+      } else {
+        attuale = { tipo: tipo, persona: persona, inizio: k, fine: k };
+        blocchi.push(attuale);
+      }
+    });
+    return blocchi;
+  }
+
+  function contaBlocchi(blocchi, filtro){
+    var out = {};
+    blocchi.forEach(function(b){
+      if (!filtro(b)) return;
+      if (!out[b.persona]) out[b.persona] = { infra: 0, weekend: 0 };
+      out[b.persona][b.tipo]++;
+    });
+    return out;
+  }
+
+  // ---------- Render ----------
+  function annoOpzioni(){
+    var anni = {};
+    Object.keys(DEFAULT_SCHEDULE).forEach(function(k){ anni[k.slice(0,4)] = true; });
+    return Object.keys(anni).sort();
+  }
+
+  function popolaSelectAnni(){
+    var sel = document.getElementById('anno-select');
+    if (sel.options.length) return; // già popolato
+    var opt = document.createElement('option');
+    opt.value = 'tutti'; opt.textContent = 'Tutti gli anni (totale)';
+    sel.appendChild(opt);
+    annoOpzioni().forEach(function(a){
+      var o = document.createElement('option');
+      o.value = a; o.textContent = a;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', render);
+  }
+
+  function aggiornaBadgePeriodo(){
+    var chiavi = Object.keys(DEFAULT_SCHEDULE).sort();
+    if (!chiavi.length) return;
+    document.getElementById('badge-periodo').textContent = chiavi[0] + '  →  ' + chiavi[chiavi.length - 1];
+  }
+
+  function aggiornaInfoStagione(){
+    var chiavi = Object.keys(DEFAULT_SCHEDULE).sort();
+    var box = document.getElementById('info-stagione');
+    if (!chiavi.length){ box.style.display = 'none'; return; }
+    var inizio = chiavi[0];
+    if (oggiISO() < inizio){
+      box.style.display = 'block';
+      box.innerHTML = '<b>Nota:</b> la stagione parte ufficialmente il ' + inizio.split('-').reverse().join('/') +
+        '. La colonna "Previsti" mostra già da ora il totale programmato per l\'intero periodo: è il riferimento fisso. ' +
+        'La colonna "Svolti" resta invece a zero fino all\'avvio, poi si riempie giorno per giorno con i dati realmente ' +
+        'registrati sul foglio (comprese eventuali modifiche/scambi).';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  function nomeCoordinatore(cognome){
+    var c = coordinatori.filter(function(x){ return x.cognome === cognome; })[0];
+    return c || { cognome: cognome, nome: '' };
+  }
+
+  function render(){
+    popolaSelectAnni();
+    aggiornaBadgePeriodo();
+    aggiornaInfoStagione();
+
+    var tbody = document.getElementById('tab-body');
+    var tfoot = document.getElementById('tab-footer');
+    tbody.innerHTML = '';
+    tfoot.innerHTML = '';
+
+    if (!connesso || !turniSchedule){
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--grigio);padding:22px;">Dati non disponibili senza connessione al foglio condiviso.</td></tr>';
+      return;
+    }
+
+    var anno = document.getElementById('anno-select').value || 'tutti';
+    var oggi = oggiISO();
+
+    var blocchiPrevisti = rilevaBlocchi(previstiSchedule);
+    var blocchiSvolti = rilevaBlocchi(turniSchedule);
+
+    // "Previsti" e' sempre il totale programmato per il periodo/anno selezionato,
+    // fin dal primo giorno: e' il riferimento fisso rispetto a cui confrontare
+    // quello che succede davvero. "Svolti" resta puramente cronologico (solo
+    // blocchi gia' trascorsi, con le eventuali modifiche/scambi registrati sul
+    // foglio): parte da zero prima dell'avvio stagione e si riempie da solo
+    // giorno per giorno, cosi' si vede sia la programmazione iniziale sia come
+    // si sta evolvendo nel tempo con i cambi turno.
+    function annoOk(b){ return anno === 'tutti' || b.inizio.slice(0,4) === anno; }
+    function passato(b){ return b.fine < oggi; }
+
+    var svolti = contaBlocchi(blocchiSvolti, function(b){ return annoOk(b) && passato(b); });
+    var previstiUsati = contaBlocchi(blocchiPrevisti, function(b){ return annoOk(b); });
+
+    // Unione di tutte le persone che compaiono almeno una volta, cognome A-Z.
+    var persone = {};
+    Object.keys(svolti).forEach(function(p){ persone[p] = true; });
+    Object.keys(previstiUsati).forEach(function(p){ persone[p] = true; });
+    var elenco = Object.keys(persone).sort();
+
+    var tot = { infraSvolti:0, infraPrev:0, weekendSvolti:0, weekendPrev:0, totSvolti:0, totPrev:0 };
+
+    elenco.forEach(function(cognome){
+      var s = svolti[cognome] || { infra:0, weekend:0 };
+      var p = previstiUsati[cognome] || { infra:0, weekend:0 };
+      var totS = s.infra + s.weekend;
+      var totP = p.infra + p.weekend;
+      var diff = totS - totP;
+      var diffClasse = diff > 0 ? 'diff-pos' : (diff < 0 ? 'diff-neg' : 'diff-zero');
+      var diffTesto = (diff > 0 ? '+' : '') + diff;
+
+      var info = nomeCoordinatore(cognome);
+      var notaHtml = info.nota ? '<span class="nota-uscita">' + info.nota + '</span>' : '';
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="col-nome"><span class="cognome">' + cognome + '</span>' +
+          (info.nome ? '<span class="nome">' + info.nome + '</span>' : '') + notaHtml + '</td>' +
+        '<td>' + s.infra + '</td><td>' + p.infra + '</td>' +
+        '<td class="col-separatore">' + s.weekend + '</td><td>' + p.weekend + '</td>' +
+        '<td class="col-separatore">' + totS + '</td><td>' + totP + '</td>' +
+        '<td class="' + diffClasse + '">' + diffTesto + '</td>';
+      tbody.appendChild(tr);
+
+      tot.infraSvolti += s.infra; tot.infraPrev += p.infra;
+      tot.weekendSvolti += s.weekend; tot.weekendPrev += p.weekend;
+      tot.totSvolti += totS; tot.totPrev += totP;
+    });
+
+    if (!elenco.length){
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--grigio);padding:22px;">Nessun turno nel periodo selezionato.</td></tr>';
+    }
+
+    var diffTot = tot.totSvolti - tot.totPrev;
+    tfoot.innerHTML =
+      '<td class="col-nome">Totale (' + elenco.length + ' person' + (elenco.length===1?'a':'e') + ')</td>' +
+      '<td>' + tot.infraSvolti + '</td><td>' + tot.infraPrev + '</td>' +
+      '<td class="col-separatore">' + tot.weekendSvolti + '</td><td>' + tot.weekendPrev + '</td>' +
+      '<td class="col-separatore">' + tot.totSvolti + '</td><td>' + tot.totPrev + '</td>' +
+      '<td>' + (diffTot > 0 ? '+' : '') + diffTot + '</td>';
+  }
+
+  loadData();
+
+})();
+</script>
+</body>
+</html>

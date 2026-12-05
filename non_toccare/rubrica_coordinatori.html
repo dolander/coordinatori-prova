@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[PROVA] Rubrica Coordinatori — Mugello</title>
+<style>
+  :root{
+    --blu-piatra: #1d3b53;
+    --blu-piatra-2: #2c5a7c;
+    --azzurro: #4f8fb0;
+    --azzurro-chiaro: #eaf3f7;
+    --carta: #fbfaf7;
+    --inchiostro: #1c2530;
+    --grigio: #5c6b78;
+    --grigio-chiaro: #dde4e9;
+    --ok: #3f7d5c;
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--carta);
+    color: var(--inchiostro);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 22px 80px;
+  }
+
+  .masthead{
+    border-bottom: 3px solid var(--blu-piatra);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .masthead .ente{
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    font-size: 12.5px;
+    color: var(--grigio);
+    font-weight: 600;
+  }
+  .masthead h1{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 27px;
+    margin: 4px 0 2px;
+    color: var(--blu-piatra);
+    letter-spacing: .01em;
+  }
+  .masthead .sotto{ color: var(--grigio); font-size: 13.5px; }
+  .masthead .badge-conteggio{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--blu-piatra-2);
+    background: var(--azzurro-chiaro);
+    border: 1px solid var(--azzurro);
+    border-radius: 4px;
+    padding: 4px 9px;
+    max-width: 340px;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+  }
+  .toolbar input#ricerca{
+    flex: 1 1 220px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+    min-width: 0;
+  }
+  .toolbar input#ricerca:focus{ outline: 2px solid var(--azzurro); outline-offset: 1px; }
+  .toolbar select#filtro-reperibilita{
+    font-family: var(--font-ui);
+    font-size: 13px;
+    padding: 7px 8px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+    background: white;
+    color: var(--inchiostro);
+    cursor:pointer;
+  }
+
+  .sezione-rubrica{ margin-bottom: 26px; }
+  .sezione-titolo{
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--blu-piatra);
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--grigio-chiaro);
+  }
+
+  .pannello-nuovo{
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .riga-nuovo{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 8px; }
+  .riga-nuovo input, .riga-nuovo select{
+    flex: 1 1 200px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    padding: 7px 9px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+    min-width: 0;
+  }
+  .riga-nuovo input.mono{ font-family: var(--font-mono); }
+  .riga-nuovo-selettori{ align-items:center; }
+  .riga-nuovo-selettori select{ flex: 0 1 200px; cursor:pointer; }
+  .tag-fuori-reperibilita{
+    display:inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: #7a4a00;
+    background: #fdf0d5;
+    border: 1px solid #e3b976;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  /* Scheda con "Mostra comunque nell'elenco/PDF PD" attivo (29/09/2026):
+     evidenza piu' marcata del tag sopra, stessa famiglia di colori (ambra)
+     ma bordo doppio e sfondo pieno sulla card, per farla risaltare subito
+     in rubrica e coerente con l'evidenza applicata nell'elenco PD
+     dell'app turni. */
+  .tag-mostra-sempre-pd{
+    display:inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: #7a4a00;
+    background: #fff3d6;
+    border: 1px solid #b3762a;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .contatto-card.enfasi-pd{
+    background: #fffaf0;
+    border: 2px solid #b3762a;
+    box-shadow: 0 1px 4px rgba(179,118,42,.18);
+  }
+  .tag-fuori-orario{
+    display:inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: #4a4a7a;
+    background: #ecebf8;
+    border: 1px solid #b9b6e0;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .contatto-edit label.check-reperibilita{
+    display:flex;
+    align-items:center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--inchiostro);
+    margin: 2px 0 8px;
+    cursor: pointer;
+  }
+  .contatto-edit label.check-reperibilita input{ width:auto; margin:0; }
+  .toolbar .stato-salvataggio{
+    font-size: 12px;
+    color: var(--ok);
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    white-space:nowrap;
+  }
+  .toolbar .stato-salvataggio .dot{ width:7px;height:7px;border-radius:50%;background: var(--ok); }
+
+  .btn{
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .06s ease, filter .15s;
+    white-space: nowrap;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn-primary{ background: var(--blu-piatra); color: white; }
+  .btn-primary:hover{ filter: brightness(1.12); }
+  .btn-secondary{ background: white; color: var(--blu-piatra); border-color: var(--grigio-chiaro); }
+  .btn-secondary:hover{ background: var(--azzurro-chiaro); }
+  .btn-danger-outline{ background:white; color:#a4432b; border-color:#e5c3b6; }
+  .btn-danger-outline:hover{ background:#fbeee9; }
+
+  .menu-strumenti{ position:relative; }
+  .dropdown-strumenti{
+    position:absolute; top:calc(100% + 6px); left:0; z-index:20;
+    background:white; border:1px solid var(--grigio-chiaro); border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,.1); padding:6px; min-width:210px;
+  }
+  .dropdown-strumenti a{
+    display:block; padding:8px 10px; border-radius:6px; font-size:13px;
+    color: var(--inchiostro); text-decoration:none; white-space:nowrap;
+  }
+  .dropdown-strumenti a:hover{ background: var(--azzurro-chiaro); color: var(--blu-piatra); }
+
+  .config-box{
+    background: #fff8ee;
+    border: 1px solid #e8c98a;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .config-titolo{ font-weight:700; color:#8a5a00; margin-bottom:3px; font-size:14px; }
+  .config-sotto{ font-size:12.5px; color:#7a6a4a; margin-bottom:10px; line-height:1.5; }
+  .config-riga{ display:flex; gap:8px; flex-wrap:wrap; }
+  .config-riga input{
+    flex: 1 1 320px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 8px 10px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+  }
+
+  .griglia-contatti{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px,1fr));
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+  .contatto-card{
+    background:white;
+    border:1px solid var(--grigio-chiaro);
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .contatto-card .riga-nome{ display:flex; align-items:center; gap:6px; }
+  .contatto-card .cognome{ font-weight:700; color: var(--blu-piatra); font-size:14px; }
+  .contatto-card .nome{ color: var(--grigio); font-size: 12.5px; margin-bottom: 3px;}
+  .contatto-card .reparto{
+    display:inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--blu-piatra-2);
+    background: var(--azzurro-chiaro);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-bottom: 5px;
+  }
+  .contatto-card .riga-tel{ font-size: 12.5px; color: var(--inchiostro); margin-bottom: 1px; }
+  .contatto-card .riga-tel .etichetta{ color: var(--grigio); font-size: 10.5px; display:inline-block; width: 60px; }
+  .contatto-card .riga-tel .num{ font-family: var(--font-mono); }
+  .contatto-card .nota{ font-size: 11px; color: #a4432b; margin-top:4px; font-style: italic; }
+  .contatto-card .vuoto{ color: #b7bfc6; }
+
+  .btn-icona{
+    border:none; background:transparent; cursor:pointer; color: var(--azzurro);
+    font-size: 13px; padding: 1px 4px; border-radius: 4px; line-height:1;
+  }
+  .btn-icona:hover{ background: var(--azzurro-chiaro); }
+  .btn-icona.elimina{ color: #a4432b; margin-left:auto; }
+  .btn-icona.elimina:hover{ background: #fbeee9; }
+
+  .contatto-edit input{
+    width: 100%;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 6px;
+  }
+  .contatto-edit input.mono{ font-family: var(--font-mono); }
+  .contatto-edit select{
+    width: 100%;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 6px;
+    cursor:pointer;
+  }
+  .contatto-edit .riga-bottoni{ display:flex; gap:6px; align-items:center; }
+  .contatto-edit button{
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid var(--grigio-chiaro);
+    background: white;
+  }
+  .contatto-edit .btn-salva{ background: var(--blu-piatra); color:white; border-color: var(--blu-piatra); }
+
+  .vuoto-ricerca{ color: var(--grigio); font-size: 13.5px; padding: 20px 4px; }
+
+  .footer-nota{
+    font-size: 12px;
+    color: var(--grigio);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .footer-nota a{ color: var(--blu-piatra-2); font-weight: 600; text-decoration: underline; }
+  .footer-nota a:hover{ color: var(--blu-piatra); }
+  .footer-credito{
+    font-size: 11px;
+    color: #9aa5ac;
+    margin-top: 10px;
+    font-style: italic;
+  }
+  .piede-stampa{ display:none; }
+
+  .no-print{}
+
+  @media print{
+    @page{ size: A4 portrait; margin: 12mm 15mm; }
+    body{ background: white; font-size: 10.5px; }
+    #app{ max-width: none; padding: 0; margin:0; }
+    .no-print{ display:none !important; }
+
+    .masthead{ padding-bottom: 6px; margin-bottom: 10px; border-bottom-width: 2px; }
+    .masthead h1{ font-size: 19px; margin: 1px 0; }
+    .masthead .ente{ font-size: 10px; }
+    .masthead .sotto{ font-size: 10.5px; }
+    .masthead .badge-conteggio{ font-size: 10.5px; padding: 2px 7px; }
+
+    .sezione-rubrica{ margin-bottom: 10px; break-inside: auto; }
+    .sezione-titolo{ font-size: 13px; margin: 0 0 6px; padding-bottom: 3px; break-after: avoid-page; }
+
+    .griglia-contatti{
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .contatto-card{ padding: 5px 9px; break-inside: avoid; }
+    .contatto-edit{ display:none !important; }
+    .btn-icona{ display:none !important; }
+    .contatto-card .cognome{ font-size: 10.5px; }
+    .contatto-card .nome{ font-size: 8.5px; margin-bottom: 1px; }
+    .contatto-card .reparto{ font-size: 7.5px; padding: 0 4px; margin-bottom: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tag-fuori-orario{ display:none !important; }
+    .tag-fuori-reperibilita{ font-size: 6.8px; padding: 0 4px; margin-bottom: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tag-mostra-sempre-pd{ font-size: 6.8px; padding: 0 4px; margin-bottom: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .contatto-card.enfasi-pd{ border-width: 1.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .contatto-card .riga-tel{ font-size: 8.7px; }
+    .contatto-card .riga-tel .etichetta{ width: 46px; font-size: 7.6px; }
+    .contatto-card .nota{ font-size: 7px; margin-top: 1px; }
+
+    .piede-stampa{ display:block !important; margin-top: 12px; text-align:right; font-size: 8.5px; color: var(--grigio); }
+  }
+</style>
+</head>
+<body>
+<div style="background:#c2410c;color:#fff;font:600 13px/1.4 -apple-system,Segoe UI,Arial,sans-serif;padding:8px max(16px,env(safe-area-inset-left,0px));text-align:center">AMBIENTE DI PROVA: i dati sono una copia, le modifiche non toccano la versione in uso.</div>
+<div id="app">
+
+  <div class="masthead">
+    <div>
+      <div class="ente">AUSL Toscana Centro - SOS Gestione Infermieristica Mugello</div>
+      <h1>Rubrica Coordinatori Infermieristici, staff Direzione e servizi</h1>
+      <div class="sotto">Recapiti telefonici aggiornabili, ad uso interno della Direzione Infermieristica</div>
+    </div>
+    <div class="badge-conteggio" id="badge-conteggio">—</div>
+  </div>
+
+  <div class="toolbar no-print">
+    <input type="text" id="ricerca" placeholder="Cerca per cognome, nome o reparto...">
+    <select id="filtro-reperibilita" title="Filtra per pronta disponibilità, orario giornaliero o numeri utili">
+      <option value="tutti">Tutti</option>
+      <option value="dentro">Solo in pronta disponibilità</option>
+      <option value="fuori">Solo esclusi dalla pronta disponibilità</option>
+      <option value="orario-dentro">Solo nell'orario giornaliero</option>
+      <option value="orario-fuori">Solo esclusi dall'orario giornaliero</option>
+      <option value="numeri">Solo numeri utili</option>
+    </select>
+    <div class="stato-salvataggio" id="stato-salvataggio"><span class="dot"></span><span id="stato-testo">Caricamento...</span></div>
+    <button class="btn btn-secondary" id="btn-nuovo">+ Nuova anagrafica</button>
+    <button class="btn btn-secondary" id="btn-aggiorna" title="Ricarica la rubrica più recente dal foglio condiviso">↻ Aggiorna</button>
+    <div class="menu-strumenti">
+      <button class="btn btn-secondary" id="btn-menu-strumenti" title="Schema di reperibilità, orario giornaliero e dashboard turni">🔗 Altri strumenti ▾</button>
+      <div class="dropdown-strumenti" id="dropdown-strumenti" style="display:none;">
+        <a href="../reperibilita_coordinatori.html" target="_blank" rel="noopener">📅 Schema di reperibilità</a>
+        <a href="orario_giornaliero.html" target="_blank" rel="noopener">🗓 Orario giornaliero</a>
+        <a href="dashboard_turni.html" target="_blank" rel="noopener">📊 Dashboard turni</a>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-pdf">Genera PDF ↓</button>
+  </div>
+
+  <div class="config-box no-print" id="config-box" style="display:none;">
+    <div class="config-titolo" id="config-titolo">Collega il foglio condiviso</div>
+    <div class="config-sotto" id="config-sotto">Incolla qui l'indirizzo (termina con /exec) ottenuto dalla pubblicazione dello script Google — lo stesso già usato per lo schema di reperibilità. Finché non lo colleghi, la rubrica mostra solo dati salvati su questo browser.</div>
+    <div class="config-riga">
+      <input type="text" id="config-input" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-primary" id="config-salva">Collega</button>
+      <button class="btn btn-secondary" id="config-ignora">Continua senza</button>
+    </div>
+  </div>
+
+  <div class="pannello-nuovo no-print" id="pannello-nuovo" style="display:none;">
+    <div class="config-titolo">Nuova anagrafica</div>
+    <div class="riga-nuovo">
+      <input type="text" id="nuovo-cognome" placeholder="Cognome *">
+      <input type="text" id="nuovo-nome" placeholder="Nome">
+      <input type="text" id="nuovo-reparto" placeholder="Reparto / zona">
+    </div>
+    <div class="riga-nuovo">
+      <input type="text" id="nuovo-tel1" class="mono" placeholder="Cellulare">
+      <input type="text" id="nuovo-tel2" class="mono" placeholder="Interno / telefono ufficio">
+      <input type="text" id="nuovo-nota" placeholder="Nota (facoltativa)">
+    </div>
+    <div class="riga-nuovo riga-nuovo-selettori">
+      <select id="nuovo-categoria"></select>
+      <span id="nuovo-solo-persone" style="display:contents">
+      <label class="check-reperibilita"><input type="checkbox" id="nuovo-reperibilita" checked> Partecipa alla pronta disponibilità (turni)</label>
+      <label class="check-reperibilita"><input type="checkbox" id="nuovo-orario" checked> Compare nell'orario giornaliero</label>
+      </span>
+    </div>
+    <div class="riga-nuovo riga-nuovo-selettori">
+      <label class="check-reperibilita"><input type="checkbox" id="nuovo-mostra-sempre-pd"> Mostra comunque nell'elenco/PDF pronta disponibilità</label>
+    </div>
+    <div class="config-sotto" style="margin:-4px 0 8px;">Da usare per recapiti che non sono persone in turnazione (es. un cellulare condiviso tra i reperibili): scegli la categoria <b>Numeri utili</b> (non entra mai nei turni né nell'orario giornaliero) e attiva questa casella per farlo comparire comunque, in fondo all'elenco e con evidenza grafica, nell'app turni e nel relativo PDF mensile.</div>
+    <div class="riga-bottoni">
+      <button type="button" class="btn btn-primary" id="nuovo-salva">Aggiungi</button>
+      <button type="button" class="btn btn-secondary" id="nuovo-annulla">Annulla</button>
+    </div>
+  </div>
+
+  <div id="lista-rubrica"></div>
+  <div class="vuoto-ricerca no-print" id="vuoto-ricerca" style="display:none;">Nessun coordinatore corrisponde alla ricerca.</div>
+
+  <div class="piede-stampa" id="piede-stampa"></div>
+
+  <div class="footer-nota no-print">
+    I recapiti sono condivisi tramite lo stesso foglio Google usato dallo schema di reperibilità (scheda "Coordinatori" del foglio): una modifica qui è visibile anche lì, e viceversa. La casella "Compare nell'orario giornaliero" decide chi ha una riga nell'<a href="orario_giornaliero.html" target="_blank" rel="noopener">orario giornaliero</a>; i <b>Numeri utili</b> (centralino, portineria, cellulari condivisi...) non sono persone e non entrano mai né nei turni né nell'orario. "Genera PDF" prepara la stampa dell'elenco corrente: nella finestra di stampa scegli "Salva come PDF".
+  </div>
+  <div class="footer-credito no-print" id="footer-credito"></div>
+
+</div>
+
+<script>
+  // Stesso Apps Script già collegato allo schema di reperibilità (scheda "Coordinatori").
+  var API_URL = "https://script.google.com/macros/s/AKfycbwAJI-jy4AE_Y3Db2SYbUJRMh-UHvpXC8VMmUBAtCYGqAeOsKYzNEvq5Wca68nYynyM/exec";
+  var LOCAL_URL_KEY = 'rubrica-apps-script-url';
+  var LOCAL_DATA_KEY = 'rubrica-coordinatori-locale';
+
+  // Aggiorna qui il numero (e la data) quando fai modifiche rilevanti all'app.
+  // 1.3.1 (5 dic 2026): chiave modifiche. Salvare, aggiungere o eliminare
+  // una scheda richiede la parola chiave condivisa (verificata solo in
+  // Code.gs). La pagina la chiede la prima volta e la ricorda su questo PC
+  // (localStorage, condivisa con l'orario giornaliero). Se il salvataggio
+  // fallisce, la scheda modificata torna com'era invece di mostrare dati
+  // mai salvati.
+  // 1.3.0 (3 dic 2026): 1) nuova casella "Compare nell'orario giornaliero"
+  // (campo partecipa_orario, colonna OrarioGiornaliero del foglio
+  // Coordinatori) per la nuova pagina orario_giornaliero.html: etichetta
+  // "Fuori orario giornaliero" sulle schede, voci nel filtro, conteggio nel
+  // badge, link nel menu "🔗 Altri strumenti". 2) nuova categoria "Numeri
+  // utili" (centralino, portineria, cellulari condivisi...): non sono
+  // persone, quindi niente caselle pronta disponibilità/orario (forzate a
+  // FALSE anche lato server in Code.gs); resta disponibile "Mostra comunque
+  // nell'elenco/PDF pronta disponibilità" per il cellulare condiviso dei
+  // reperibili. Contati a parte nel badge.
+  // 1.2.0 (29 set 2026): nuovo campo indipendente "Mostra comunque
+  // nell'elenco/PDF pronta disponibilità" (checkbox nel pannello "+ Nuova
+  // anagrafica" e nella modifica di ogni scheda), per recapiti che non sono
+  // persone in turnazione (es. un cellulare condiviso tra i reperibili): con
+  // "Partecipa alla pronta disponibilità" disattivato restano fuori dai
+  // turni assegnabili, ma con questo flag attivo compaiono comunque, in
+  // fondo alla lista e con evidenza grafica (bordo/sfondo ambra + tag
+  // "Sempre in elenco/PDF PD"), nell'elenco "Coordinatori in turnazione" e
+  // nel relativo PDF mensile di reperibilita_coordinatori.html. Richiede la
+  // nuova colonna "MostraSemprePD" nel foglio Coordinatori (vedi Code.gs,
+  // eseguire una volta migraSchemaContatti() su un foglio già esistente).
+  // 1.1.9 (14 set 2026): il link allo schema di reperibilità e alla dashboard
+  // non è più in fondo alla pagina ma in un menu a tendina "🔗 Altri
+  // strumenti" in toolbar, come nell'app reperibilità.
+  // 1.1.8 (14 set 2026): file spostato nella sottocartella non_toccare/,
+  // accanto a dashboard_turni.html; reperibilita_coordinatori.html (la pagina
+  // condivisa) resta un livello sopra, quindi il link è diventato
+  // "../reperibilita_coordinatori.html". Il link alla dashboard resta
+  // invariato (stessa cartella).
+  // 1.1.7 (14 set 2026): allineato il formato della data di aggiornamento a
+  // quello usato dalle altre due app ("14 settembre 2026" invece di
+  // "14/09/2026"), come richiesto da Enrico alla prossima revisione utile.
+  // 1.1.6: aggiunto il collegamento alla nuova dashboard turni
+  // (dashboard_turni.html) nella nota in fondo alla pagina.
+  // 1.1.5: aggiunta la data dell'ultimo aggiornamento accanto alla versione.
+  // 1.1.4: collegamento diretto allo schema turni (si apre in una scheda
+  // separata) nella nota in fondo alla pagina.
+  // 1.1.3: pulsante e pannello rinominati "+ Nuova anagrafica" (il termine
+  // "coordinatore" era fuorviante ora che la rubrica include anche Staff
+  // Direzione e Altri servizi).
+  // 1.1.2: il badge in alto mostra sempre quanti sono in pronta disponibilità
+  // ("di cui N in PD"); titolo aggiornato in "..., staff Direzione e servizi".
+  // 1.1.1: il badge in alto mostra il conteggio per categoria.
+  // 1.1.0: la rubrica è ora divisa in tre sezioni (Coordinatori, Staff
+  // Direzione, Altri servizi); "+ Nuovo coordinatore" è un pannello dedicato
+  // in alto invece della catena di prompt/conferma.
+  var APP_VERSION = '1.3.1';
+  var APP_DATA_AGGIORNAMENTO = '5 dicembre 2026';
+  var APP_AUTORE = 'Enrico Dolabelli';
+  document.getElementById('footer-credito').textContent = 'Realizzato da ' + APP_AUTORE + ' — v' + APP_VERSION + ' (' + APP_DATA_AGGIORNAMENTO + ')';
+
+  var COORDINATORI = [];
+  var filtro = '';
+  var filtroReperibilita = 'tutti'; // 'tutti' | 'dentro' | 'fuori' | 'orario-dentro' | 'orario-fuori' | 'numeri'
+
+  // Stesso elenco/ordine di CATEGORIE_VALIDE in Code.gs: usato sia per le
+  // sezioni della rubrica sia per la select nei form di modifica/aggiunta.
+  var CATEGORIE = ['Coordinatori', 'Staff Direzione', 'Altri servizi', 'Numeri utili'];
+  // "Numeri utili": servizi e telefoni (centralino, portineria, cellulare
+  // condiviso dei reperibili...), non persone. Non compaiono mai né nella
+  // pronta disponibilità né nell'orario giornaliero (vedi anche Code.gs).
+  var CAT_NUMERI = 'Numeri utili';
+  function eNumeroUtile(c){ return categoriaDi(c) === CAT_NUMERI; }
+  var CATEGORIA_DEFAULT = 'Coordinatori';
+
+  // Campo assente (backend non ancora aggiornato/migrato, o dati non ancora
+  // letti dal foglio) = considerato partecipante di default (fail-open),
+  // MAI come "escluso": un controllo di verità (c.partecipa_reperibilita ?)
+  // tratterebbe undefined come falso e mostrerebbe tutti come esclusi.
+  function partecipa(c){ return !eNumeroUtile(c) && c.partecipa_reperibilita !== false; }
+
+  // Orario giornaliero: se il campo manca (Code.gs non ancora aggiornato o
+  // cella vuota) vale lo STESSO default usato dal server in Code.gs
+  // (orarioDefaultFlag_): sì per Coordinatori e Staff Direzione, no per
+  // Altri servizi e Numeri utili. Tenere le due regole identiche.
+  function inOrario(c){
+    if (eNumeroUtile(c)) return false;
+    if (c.partecipa_orario === true || c.partecipa_orario === false) return c.partecipa_orario;
+    return categoriaDi(c) === 'Coordinatori' || categoriaDi(c) === 'Staff Direzione';
+  }
+
+  // Fail-closed (al contrario di partecipa()): cella vuota/assente = FALSE.
+  // Vedi commento su CCOLS.mostraSemprePD in Code.gs.
+  function mostraSemprePD(c){ return c.mostra_sempre_pd === true; }
+
+  // Stessa logica fail-open: categoria assente o non riconosciuta = "Coordinatori".
+  function categoriaDi(c){
+    return (CATEGORIE.indexOf(c.categoria) !== -1) ? c.categoria : CATEGORIA_DEFAULT;
+  }
+  function optionsCategoriaHTML(selezionata){
+    return CATEGORIE.map(function(cat){
+      return '<option value="'+escapeHtml(cat)+'"'+(cat===selezionata ? ' selected' : '')+'>'+escapeHtml(cat)+'</option>';
+    }).join('');
+  }
+
+  function getApiUrl(){
+    if (API_URL) return API_URL;
+    try{ return window.localStorage.getItem(LOCAL_URL_KEY) || ""; }catch(e){ return ""; }
+  }
+  function setApiUrl(url){
+    try{ window.localStorage.setItem(LOCAL_URL_KEY, url); }catch(e){}
+  }
+
+  function setStato(testo, ok, errore){
+    var el = document.getElementById('stato-testo');
+    var dot = document.querySelector('.stato-salvataggio .dot');
+    if (!el || !dot) return;
+    el.textContent = testo;
+    dot.style.background = errore ? '#a4432b' : (ok ? '#3f7d5c' : '#c9a227');
+  }
+
+  function mostraConfigurazione(){
+    var box = document.getElementById('config-box');
+    box.style.display = 'block';
+    document.getElementById('config-input').value = '';
+  }
+  function nascondiConfigurazione(){
+    document.getElementById('config-box').style.display = 'none';
+  }
+  function mostraErroreConnessione(){
+    var box = document.getElementById('config-box');
+    box.style.display = 'block';
+    document.getElementById('config-titolo').textContent = 'Foglio condiviso non raggiungibile';
+    document.getElementById('config-sotto').textContent = "Verifica l'indirizzo qui sotto, oppure continua in modalità locale (le modifiche resteranno solo su questo browser).";
+  }
+
+  function caricaLocale(){
+    try{
+      var raw = window.localStorage.getItem(LOCAL_DATA_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function salvaLocale(){
+    try{ window.localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(COORDINATORI)); }catch(e){}
+  }
+
+  function loadContatti(){
+    var url = getApiUrl();
+    if (!url){
+      COORDINATORI = caricaLocale();
+      mostraConfigurazione();
+      setStato('Modalità locale (nessun collegamento configurato)', false, true);
+      render();
+      return;
+    }
+    setStato('Aggiornamento dal foglio condiviso...', false);
+    fetch(url)
+      .then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
+      .then(function(data){
+        var lista = data && Array.isArray(data.coordinatori) ? data.coordinatori : [];
+        COORDINATORI = lista;
+        nascondiConfigurazione();
+        setStato('Sincronizzato con il foglio condiviso', true);
+        render();
+      })
+      .catch(function(err){
+        console.error(err);
+        COORDINATORI = caricaLocale();
+        mostraErroreConnessione();
+        setStato('Impossibile raggiungere il foglio condiviso — dati locali', false, true);
+        render();
+      });
+  }
+
+  // ---------- Chiave modifiche (1.3.1) ----------
+  // Stessa chiave e stesso nome di memoria dell'orario giornaliero: chi la
+  // inserisce in una pagina non deve reinserirla nell'altra.
+  var CHIAVE_KEY = 'coordinatori-chiave-modifiche';
+  function leggiChiave(){ try{ return window.localStorage.getItem(CHIAVE_KEY) || ''; }catch(e){ return ''; } }
+  function salvaChiave(v){
+    try{ if (v) window.localStorage.setItem(CHIAVE_KEY, v); else window.localStorage.removeItem(CHIAVE_KEY); }catch(e){}
+  }
+  function chiediChiave(codice){
+    var msg = (codice === 'chiave_errata')
+      ? 'Chiave modifiche non valida. Inseriscila di nuovo:'
+      : 'Per salvare serve la chiave modifiche.\nLa chiede una sola volta: poi questo PC la ricorda.';
+    var v = prompt(msg);
+    if (v === null) return null;
+    v = v.trim();
+    if (!v) return null;
+    salvaChiave(v);
+    return v;
+  }
+
+  function chiamaApi(azione, payload){
+    var url = getApiUrl();
+    if (!url){
+      salvaLocale();
+      setStato('Salvato solo su questo browser (nessun collegamento configurato)', false, true);
+      return Promise.resolve({ ok:true, locale:true });
+    }
+    setStato('Salvataggio...', false);
+    var body = Object.assign({ azione: azione }, payload);
+    function invia(tentativo){
+      body.chiave = leggiChiave();
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+        body: JSON.stringify(body)
+      })
+      .then(function(res){ return res.json(); })
+      .then(function(r){
+        if (r && (r.codice === 'chiave_mancante' || r.codice === 'chiave_errata')){
+          if (r.codice === 'chiave_errata') salvaChiave('');
+          if (tentativo < 3 && chiediChiave(r.codice)) return invia(tentativo + 1);
+          r.errore = 'modifica NON salvata: serve la chiave modifiche';
+        }
+        return r;
+      });
+    }
+    return invia(1)
+    .then(function(r){
+      if (r && r.ok){ setStato('Salvato sul foglio condiviso', true); }
+      else { setStato('Errore: ' + (r && r.errore ? r.errore : ''), false, true); }
+      return r;
+    })
+    .catch(function(err){
+      console.error(err);
+      setStato('Salvataggio non riuscito (verifica la connessione)', false, true);
+      return { ok:false, errore:'rete' };
+    });
+  }
+
+  document.getElementById('config-salva').addEventListener('click', function(){
+    var val = document.getElementById('config-input').value.trim();
+    if (!val) return;
+    setApiUrl(val);
+    loadContatti();
+  });
+  document.getElementById('config-ignora').addEventListener('click', function(){
+    document.getElementById('config-box').style.display = 'none';
+  });
+
+  document.getElementById('btn-aggiorna').addEventListener('click', function(){
+    loadContatti();
+  });
+
+  // Menu "Altri strumenti" (schema reperibilità + dashboard turni)
+  document.getElementById('btn-menu-strumenti').addEventListener('click', function(e){
+    e.stopPropagation();
+    var dd = document.getElementById('dropdown-strumenti');
+    dd.style.display = (dd.style.display === 'none') ? 'block' : 'none';
+  });
+  document.addEventListener('click', function(){
+    document.getElementById('dropdown-strumenti').style.display = 'none';
+  });
+
+  document.getElementById('ricerca').addEventListener('input', function(e){
+    filtro = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  document.getElementById('filtro-reperibilita').addEventListener('change', function(e){
+    filtroReperibilita = e.target.value;
+    render();
+  });
+
+  // ---------- Rendering ----------
+  function corrisponde(c){
+    if (filtroReperibilita === 'dentro' && !partecipa(c)) return false;
+    if (filtroReperibilita === 'fuori' && partecipa(c)) return false;
+    if (filtroReperibilita === 'orario-dentro' && !inOrario(c)) return false;
+    if (filtroReperibilita === 'orario-fuori' && inOrario(c)) return false;
+    if (filtroReperibilita === 'numeri' && !eNumeroUtile(c)) return false;
+    if (!filtro) return true;
+    var testo = [c.cognome, c.nome, c.reparto].filter(Boolean).join(' ').toLowerCase();
+    return testo.indexOf(filtro) !== -1;
+  }
+
+  function rigaTel(etichetta, valore){
+    if (!valore) return '';
+    return '<div class="riga-tel"><span class="etichetta">'+etichetta+'</span><span class="num">'+escapeHtml(valore)+'</span></div>';
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  function creaCardVista(c, div){
+    var vista = document.createElement('div');
+    vista.className = 'contatto-vista';
+    var num = eNumeroUtile(c);
+    var righeTel = rigaTel(num ? 'Telefono' : 'Cellulare', c.tel1) + rigaTel(num ? 'Interno' : 'Interno/Uff.', c.tel2);
+    vista.innerHTML =
+      '<div class="riga-nome">' +
+        '<span class="cognome">'+escapeHtml(c.cognome)+'</span>' +
+        '<button type="button" class="btn-icona no-print btn-modifica" title="Modifica">✎</button>' +
+      '</div>' +
+      '<div class="nome">'+escapeHtml(c.nome)+'</div>' +
+      (mostraSemprePD(c) ? '<div class="tag-mostra-sempre-pd">Sempre in elenco/PDF PD</div>' : '') +
+      (num || partecipa(c) ? '' : '<div class="tag-fuori-reperibilita">Fuori pronta disponibilità</div>') +
+      (num || inOrario(c) ? '' : '<div class="tag-fuori-orario">Fuori orario giornaliero</div>') +
+      (c.reparto ? '<div class="reparto">'+escapeHtml(c.reparto)+'</div>' : '') +
+      (righeTel || '<div class="riga-tel vuoto">Nessun recapito</div>') +
+      (c.nota ? '<div class="nota">'+escapeHtml(c.nota)+'</div>' : '');
+    if (mostraSemprePD(c)) div.classList.add('enfasi-pd');
+    vista.querySelector('.btn-modifica').addEventListener('click', function(){
+      vista.style.display = 'none';
+      div.querySelector('.contatto-edit').style.display = 'block';
+    });
+    return vista;
+  }
+
+  function creaCardEdit(c, div, vista){
+    var form = document.createElement('div');
+    form.className = 'contatto-edit';
+    form.style.display = 'none';
+    form.innerHTML =
+      '<input type="text" class="in-cognome" placeholder="Cognome" value="'+escapeHtml(c.cognome||'')+'">' +
+      '<input type="text" class="in-nome" placeholder="Nome" value="'+escapeHtml(c.nome||'')+'">' +
+      '<select class="in-categoria">' + optionsCategoriaHTML(categoriaDi(c)) + '</select>' +
+      '<input type="text" class="in-reparto" placeholder="Reparto / zona" value="'+escapeHtml(c.reparto||'')+'">' +
+      '<input type="text" class="in-tel1 mono" placeholder="Cellulare" value="'+escapeHtml(c.tel1||'')+'">' +
+      '<input type="text" class="in-tel2 mono" placeholder="Interno / telefono ufficio" value="'+escapeHtml(c.tel2||'')+'">' +
+      '<input type="text" class="in-nota" placeholder="Nota (facoltativa)" value="'+escapeHtml(c.nota||'')+'">' +
+      '<div class="solo-persone">' +
+      '<label class="check-reperibilita"><input type="checkbox" class="in-reperibilita"' + (partecipa(c) ? ' checked' : '') + '> Partecipa alla pronta disponibilità (turni)</label>' +
+      '<label class="check-reperibilita"><input type="checkbox" class="in-orario"' + (inOrario(c) ? ' checked' : '') + '> Compare nell\'orario giornaliero</label>' +
+      '</div>' +
+      '<label class="check-reperibilita"><input type="checkbox" class="in-mostra-sempre-pd"' + (mostraSemprePD(c) ? ' checked' : '') + '> Mostra comunque nell\'elenco/PDF pronta disponibilità</label>' +
+      '<div class="riga-bottoni">' +
+        '<button type="button" class="btn-salva">Salva</button>' +
+        '<button type="button" class="btn-annulla">Annulla</button>' +
+        '<button type="button" class="btn-icona elimina" title="Elimina coordinatore">🗑</button>' +
+      '</div>';
+    function adeguaCategoria(){
+      var numero = form.querySelector('.in-categoria').value === CAT_NUMERI;
+      form.querySelector('.solo-persone').style.display = numero ? 'none' : '';
+      form.querySelector('.in-cognome').placeholder = numero ? 'Nome del servizio' : 'Cognome';
+      form.querySelector('.in-nome').placeholder = numero ? 'Dettaglio (facoltativo)' : 'Nome';
+    }
+    form.querySelector('.in-categoria').addEventListener('change', adeguaCategoria);
+    adeguaCategoria();
+    form.querySelector('.btn-annulla').addEventListener('click', function(){
+      form.style.display = 'none';
+      vista.style.display = 'block';
+    });
+    form.querySelector('.btn-salva').addEventListener('click', function(){
+      var aggiornato = {
+        id: c.id,
+        cognome_originale: c.cognome,
+        cognome: form.querySelector('.in-cognome').value.trim(),
+        nome: form.querySelector('.in-nome').value.trim(),
+        categoria: form.querySelector('.in-categoria').value,
+        reparto: form.querySelector('.in-reparto').value.trim(),
+        tel1: form.querySelector('.in-tel1').value.trim(),
+        tel2: form.querySelector('.in-tel2').value.trim(),
+        nota: form.querySelector('.in-nota').value.trim(),
+        partecipa_reperibilita: form.querySelector('.in-reperibilita').checked,
+        partecipa_orario: form.querySelector('.in-orario').checked,
+        mostra_sempre_pd: form.querySelector('.in-mostra-sempre-pd').checked
+      };
+      if (aggiornato.categoria === CAT_NUMERI){ aggiornato.partecipa_reperibilita = false; aggiornato.partecipa_orario = false; }
+      if (!aggiornato.cognome){ alert('Il cognome non può essere vuoto.'); return; }
+      var primaDellaModifica = Object.assign({}, c);
+      Object.assign(c, aggiornato);
+      chiamaApi('aggiorna_coordinatore', aggiornato).then(function(r){
+        // se il foglio non ha salvato, la scheda torna com'era (niente dati "finti")
+        if (!(r && r.ok)) Object.assign(c, primaDellaModifica);
+        render();
+      });
+    });
+    form.querySelector('.elimina').addEventListener('click', function(){
+      var ok = confirm('Eliminare definitivamente ' + c.cognome + ' ' + (c.nome||'') + ' dalla rubrica?');
+      if (!ok) return;
+      chiamaApi('elimina_coordinatore', { id: c.id }).then(function(r){
+        if (r && r.ok){
+          COORDINATORI = COORDINATORI.filter(function(x){ return x.id !== c.id; });
+          render();
+        }
+      });
+    });
+    return form;
+  }
+
+  function renderContatti(){
+    var wrap = document.getElementById('lista-rubrica');
+    wrap.innerHTML = '';
+    var visibiliTotali = COORDINATORI.filter(corrisponde);
+
+    document.getElementById('vuoto-ricerca').style.display = (visibiliTotali.length === 0 && (filtro || filtroReperibilita !== 'tutti')) ? 'block' : 'none';
+
+    // Una sezione per categoria, nell'ordine di CATEGORIE; una categoria
+    // senza corrispondenze (ricerca/filtro attivi) non mostra la sezione.
+    CATEGORIE.forEach(function(cat){
+      var visibili = visibiliTotali.filter(function(c){ return categoriaDi(c) === cat; }).sort(function(a,b){
+        return (a.cognome||'').localeCompare(b.cognome||'', 'it');
+      });
+      if (!visibili.length) return;
+
+      var sezione = document.createElement('div');
+      sezione.className = 'sezione-rubrica';
+
+      var titolo = document.createElement('h2');
+      titolo.className = 'sezione-titolo';
+      titolo.textContent = cat + ' (' + visibili.length + ')';
+      sezione.appendChild(titolo);
+
+      var griglia = document.createElement('div');
+      griglia.className = 'griglia-contatti';
+      visibili.forEach(function(c){
+        var div = document.createElement('div');
+        div.className = 'contatto-card';
+        var vista = creaCardVista(c, div);
+        div.appendChild(vista);
+        div.appendChild(creaCardEdit(c, div, vista));
+        griglia.appendChild(div);
+      });
+      sezione.appendChild(griglia);
+
+      wrap.appendChild(sezione);
+    });
+
+    var persone = COORDINATORI.filter(function(c){ return !eNumeroUtile(c); });
+    var nNumeri = COORDINATORI.length - persone.length;
+    var perCategoria = CATEGORIE.filter(function(cat){ return cat !== CAT_NUMERI; }).map(function(cat){
+      var n = persone.filter(function(c){ return categoriaDi(c) === cat; }).length;
+      return n ? (n + ' ' + cat) : null;
+    }).filter(Boolean).join(', ');
+    var inPD = persone.filter(partecipa).length;
+    var inOr = persone.filter(inOrario).length;
+    document.getElementById('badge-conteggio').textContent = persone.length + ' person' + (persone.length===1 ? 'a' : 'e') +
+      (perCategoria ? ': ' + perCategoria : '') +
+      ' (di cui ' + inPD + ' in PD, ' + inOr + ' in orario)' +
+      (nNumeri ? ' + ' + nNumeri + ' numer' + (nNumeri===1 ? 'o utile' : 'i utili') : '');
+  }
+
+  // ---------- Pannello "+ Nuovo coordinatore" ----------
+  var CAMPI_NUOVO = ['nuovo-cognome','nuovo-nome','nuovo-reparto','nuovo-tel1','nuovo-tel2','nuovo-nota'];
+
+  function chiudiPannelloNuovo(){
+    document.getElementById('pannello-nuovo').style.display = 'none';
+    CAMPI_NUOVO.forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('nuovo-reperibilita').checked = true;
+    document.getElementById('nuovo-mostra-sempre-pd').checked = false;
+    document.getElementById('nuovo-orario').checked = true;
+    document.getElementById('nuovo-solo-persone').style.display = 'contents';
+    document.getElementById('nuovo-cognome').placeholder = 'Cognome *';
+    document.getElementById('nuovo-nome').placeholder = 'Nome';
+  }
+
+  // Cambiando categoria nel pannello nuovo, le caselle si adeguano ai default
+  // (orario: sì per Coordinatori/Staff Direzione; pronta disponibilità: no per
+  // Altri servizi); per "Numeri utili" spariscono del tutto.
+  document.getElementById('nuovo-categoria').addEventListener('change', function(e){
+    var v = e.target.value, numero = (v === CAT_NUMERI);
+    document.getElementById('nuovo-orario').checked = (v === 'Coordinatori' || v === 'Staff Direzione');
+    document.getElementById('nuovo-reperibilita').checked = !numero && v !== 'Altri servizi';
+    document.getElementById('nuovo-solo-persone').style.display = numero ? 'none' : 'contents';
+    document.getElementById('nuovo-cognome').placeholder = numero ? 'Nome del servizio *' : 'Cognome *';
+    document.getElementById('nuovo-nome').placeholder = numero ? 'Dettaglio (facoltativo)' : 'Nome';
+  });
+
+  document.getElementById('btn-nuovo').addEventListener('click', function(){
+    var panel = document.getElementById('pannello-nuovo');
+    var apri = panel.style.display === 'none';
+    if (apri){
+      document.getElementById('nuovo-categoria').innerHTML = optionsCategoriaHTML(CATEGORIA_DEFAULT);
+      panel.style.display = 'block';
+      document.getElementById('nuovo-cognome').focus();
+    } else {
+      chiudiPannelloNuovo();
+    }
+  });
+
+  document.getElementById('nuovo-annulla').addEventListener('click', chiudiPannelloNuovo);
+
+  document.getElementById('nuovo-salva').addEventListener('click', function(){
+    var cognome = document.getElementById('nuovo-cognome').value.trim();
+    if (!cognome){ alert('Il cognome è obbligatorio.'); return; }
+    var nuovo = {
+      id: null,
+      cognome: cognome,
+      nome: document.getElementById('nuovo-nome').value.trim(),
+      reparto: document.getElementById('nuovo-reparto').value.trim(),
+      tel1: document.getElementById('nuovo-tel1').value.trim(),
+      tel2: document.getElementById('nuovo-tel2').value.trim(),
+      nota: document.getElementById('nuovo-nota').value.trim(),
+      categoria: document.getElementById('nuovo-categoria').value,
+      partecipa_reperibilita: document.getElementById('nuovo-reperibilita').checked,
+      partecipa_orario: document.getElementById('nuovo-orario').checked,
+      mostra_sempre_pd: document.getElementById('nuovo-mostra-sempre-pd').checked
+    };
+    if (nuovo.categoria === CAT_NUMERI){ nuovo.partecipa_reperibilita = false; nuovo.partecipa_orario = false; }
+    chiamaApi('aggiungi_coordinatore', nuovo).then(function(r){
+      if (r && r.ok){
+        nuovo.id = r.id || null;
+        COORDINATORI.push(nuovo);
+        chiudiPannelloNuovo();
+        render();
+      }
+    });
+  });
+
+  function render(){
+    renderContatti();
+  }
+
+  document.getElementById('btn-pdf').addEventListener('click', function(){
+    aggiornaDataStampa();
+    window.print();
+  });
+
+  function aggiornaDataStampa(){
+    var giorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+    var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    var now = new Date();
+    var testo = 'Stampato ' + giorni[now.getDay()] + ' ' + now.getDate() + ' ' + mesi[now.getMonth()] + ' ' + now.getFullYear() +
+      ' alle ' + (now.getHours()<10?'0':'') + now.getHours() + ':' + (now.getMinutes()<10?'0':'') + now.getMinutes() +
+      '  ·  Realizzato da ' + APP_AUTORE + '  ·  v' + APP_VERSION + ' (' + APP_DATA_AGGIORNAMENTO + ')';
+    document.getElementById('piede-stampa').textContent = testo;
+  }
+
+  loadContatti();
+</script>
+</body>
+</html>
