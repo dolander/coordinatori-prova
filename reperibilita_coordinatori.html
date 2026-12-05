@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[PROVA] Pronta Disponibilità Direzione Infermieristica — Mugello</title>
+<style>
+  :root{
+    --blu-piatra: #1d3b53;
+    --blu-piatra-2: #2c5a7c;
+    --azzurro: #4f8fb0;
+    --azzurro-chiaro: #eaf3f7;
+    --carta: #fbfaf7;
+    --inchiostro: #1c2530;
+    --grigio: #5c6b78;
+    --grigio-chiaro: #dde4e9;
+    --festivo: #f6d98a;
+    --festivo-bordo: #d9ab35;
+    --superfestivo: #f0b25c;
+    --ok: #3f7d5c;
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--carta);
+    color: var(--inchiostro);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== App shell ===== */
+  #app{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 22px 80px;
+  }
+
+  /* ===== Header struttura ===== */
+  .masthead{
+    border-bottom: 3px solid var(--blu-piatra);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .masthead .ente{
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    font-size: 12.5px;
+    color: var(--grigio);
+    font-weight: 600;
+  }
+  .masthead h1{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 27px;
+    margin: 4px 0 2px;
+    color: var(--blu-piatra);
+    letter-spacing: .01em;
+  }
+  .masthead .sotto{
+    color: var(--grigio);
+    font-size: 13.5px;
+  }
+  .masthead .badge-periodo{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--blu-piatra-2);
+    background: var(--azzurro-chiaro);
+    border: 1px solid var(--azzurro);
+    border-radius: 4px;
+    padding: 4px 9px;
+    white-space: nowrap;
+  }
+
+  /* ===== Toolbar mese ===== */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+  }
+  .toolbar .nav-mese{
+    display:flex;
+    align-items:center;
+    gap: 6px;
+  }
+  button.icon-btn{
+    width: 32px;height: 32px;
+    border-radius: 7px;
+    border: 1px solid var(--grigio-chiaro);
+    background: white;
+    color: var(--blu-piatra);
+    font-size: 16px;
+    cursor: pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition: background .15s, border-color .15s;
+  }
+  button.icon-btn:hover{ background: var(--azzurro-chiaro); border-color: var(--azzurro); }
+  select#mese-select{
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--blu-piatra);
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+    padding: 6px 10px;
+    background: white;
+    cursor:pointer;
+  }
+  .toolbar .spacer{ flex: 1 1 auto; }
+  .toolbar .stato-salvataggio{
+    font-size: 12px;
+    color: var(--ok);
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    white-space:nowrap;
+  }
+  .toolbar .stato-salvataggio .dot{
+    width:7px;height:7px;border-radius:50%;background: var(--ok);
+  }
+
+  .btn{
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .06s ease, filter .15s;
+    white-space: nowrap;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn-primary{ background: var(--blu-piatra); color: white; }
+  .btn-primary:hover{ filter: brightness(1.12); }
+  .btn-secondary{ background: white; color: var(--blu-piatra); border-color: var(--grigio-chiaro); }
+  .btn-secondary:hover{ background: var(--azzurro-chiaro); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn:disabled:hover{ background:white; }
+  .btn-danger-outline{ background:white; color:#a4432b; border-color:#e5c3b6; }
+  .btn-danger-outline:hover{ background:#fbeee9; }
+
+  /* ===== Tabella turni ===== */
+  .calendario-wrap{
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 26px;
+  }
+  table.calendario{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.6px;
+  }
+  table.calendario thead th{
+    background: var(--blu-piatra);
+    color: white;
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  table.calendario th.col-turno, table.calendario td.col-turno{ text-align:left; }
+  table.calendario tbody td{
+    padding: 6px 10px;
+    border-bottom: 1px solid #eef1f3;
+    vertical-align: middle;
+  }
+  table.calendario tbody tr:last-child td{ border-bottom:none; }
+  table.calendario tbody tr:hover td{ background: #f7fafb; }
+  table.calendario tbody tr.festivo td{ background: #fdf6e4; }
+  table.calendario tbody tr.festivo:hover td{ background: #fbefce; }
+  table.calendario tbody tr.superfestivo td{ background: #fbe9cc; }
+  table.calendario tbody tr.superfestivo:hover td{ background: #f8dfb4; }
+  table.calendario tbody tr.domenica td{ font-weight: 600; }
+
+  td.col-giorno{ width: 92px; }
+  .giorno-cella{ display:flex; flex-direction:column; }
+  td.col-giorno .num{ font-family: var(--font-mono); font-weight:700; font-size: 15px; color: var(--blu-piatra); }
+  td.col-giorno .gg{ font-size: 11px; color: var(--grigio); text-transform: uppercase; letter-spacing:.03em; }
+  td.col-festivo-tag{ width: 118px; }
+  .tag-festivo{
+    display:inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #8a5a00;
+    background: var(--festivo);
+    border: 1px solid var(--festivo-bordo);
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+  .tag-superfestivo{
+    color: #6e3900;
+    background: var(--superfestivo);
+    border-color: #c97a1c;
+  }
+
+  select.turno-select{
+    width: 100%;
+    max-width: 168px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--grigio-chiaro);
+    background: white;
+    color: var(--inchiostro);
+    cursor:pointer;
+  }
+  select.turno-select:focus{ outline: 2px solid var(--azzurro); outline-offset: 1px; }
+  select.turno-select.non-previsto{ background: #f4f5f6; color: #b7bfc6; border-style: dashed; }
+  select.turno-select.modificato{ border-color: #b3762a; background: #fff8ee; }
+  select.turno-select:disabled:not(.non-previsto){ background: #f7f8f9; color: #8a95a0; cursor: not-allowed; }
+
+  #btn-sblocca.sbloccato{ background: var(--azzurro-chiaro); color: var(--blu-piatra); border-color: var(--azzurro); }
+
+  .menu-strumenti{ position:relative; }
+  .dropdown-strumenti{
+    position:absolute; top:calc(100% + 6px); left:0; z-index:20;
+    background:white; border:1px solid var(--grigio-chiaro); border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,.1); padding:6px; min-width:210px;
+  }
+  .dropdown-strumenti a{
+    display:block; padding:8px 10px; border-radius:6px; font-size:13px;
+    color: var(--inchiostro); text-decoration:none; white-space:nowrap;
+  }
+  .dropdown-strumenti a:hover{ background: var(--azzurro-chiaro); color: var(--blu-piatra); }
+
+  .calendario-stampa{ display:none; }
+
+  /* ===== Coordinatori ===== */
+  .sezione-titolo{
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--blu-piatra);
+    margin: 0 0 4px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .sezione-sotto{ color: var(--grigio); font-size: 12.5px; margin-bottom: 12px; }
+  .sezione-sotto a{ color: var(--blu-piatra-2); font-weight: 600; text-decoration: underline; }
+  .sezione-sotto a:hover{ color: var(--blu-piatra); }
+
+  /* Sola lettura: i contatti si modificano solo in rubrica_coordinatori.html */
+  .lista-coordinatori-turno{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+  .chip-coordinatore{
+    background:white;
+    border:1px solid var(--grigio-chiaro);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    display:flex;
+    align-items:baseline;
+    gap:7px;
+    white-space:nowrap;
+  }
+  .chip-coordinatore .cognome{ font-weight:700; color: var(--blu-piatra); }
+  .chip-coordinatore .nome{ color: var(--grigio); font-size: 11.5px; }
+  .chip-coordinatore .tel{ font-family: var(--font-mono); font-size: 11.5px; color: var(--inchiostro); }
+  .chip-coordinatore .tel:empty::before{ content:'—'; color:#c3ccd2; }
+  /* Recapiti che non partecipano ai turni ma vanno comunque mostrati qui
+     (es. cellulare condiviso tra i reperibili — campo MostraSemprePD in
+     rubrica, aggiunto il 29/09/2026): sempre in fondo alla lista (vedi JS),
+     con evidenza grafica marcata per distinguerli dai coordinatori veri. */
+  .chip-coordinatore.chip-recapito-speciale{
+    background:#fff3d6;
+    border:2px solid #b3762a;
+    box-shadow: 0 1px 3px rgba(179,118,42,.18);
+    padding: 6px 12px 6px 10px;
+  }
+  .chip-coordinatore.chip-recapito-speciale .cognome{
+    color:#7a4a00;
+    text-transform: uppercase;
+    letter-spacing:.02em;
+  }
+  .chip-coordinatore.chip-recapito-speciale .cognome:before{ content:'☎ '; }
+
+  /* ===== Pannelli di riferimento (superfestivi, alternanza) ===== */
+  details.pannello-rif{
+    background: white;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 10px;
+    padding: 4px 16px;
+    margin-bottom: 18px;
+  }
+  details.pannello-rif summary{
+    cursor:pointer;
+    padding: 12px 0;
+    font-weight: 700;
+    color: var(--blu-piatra);
+    font-size: 14.5px;
+    list-style: none;
+  }
+  details.pannello-rif summary::-webkit-details-marker{ display:none; }
+  details.pannello-rif summary:before{
+    content: '▸';
+    display:inline-block;
+    margin-right:7px;
+    transition: transform .15s;
+  }
+  details.pannello-rif[open] summary:before{ transform: rotate(90deg); }
+  details.pannello-rif .sotto-pannello{ font-size:12px; color:var(--grigio); margin: -6px 0 12px; }
+  .tabella-scroll{ overflow-x:auto; margin-bottom: 14px; }
+
+  table.tab-superfestivi{ width:100%; border-collapse: collapse; font-size: 12.6px; min-width: 720px;}
+  table.tab-superfestivi th{ text-align:left; color:var(--grigio); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; padding: 5px 7px; border-bottom: 2px solid var(--grigio-chiaro); white-space:nowrap; }
+  table.tab-superfestivi td{ padding: 5px 7px; border-bottom: 1px solid #eef1f3; white-space:nowrap; }
+  table.tab-superfestivi td.persona{ font-weight:700; color: var(--blu-piatra-2); }
+  table.tab-superfestivi tr.anno-corrente td{ background: var(--azzurro-chiaro); }
+  table.tab-superfestivi tr.anno-futuro td{ color: var(--grigio); font-style: italic; }
+  table.tab-superfestivi td.cella-vuota{ color:#c3ccd2; }
+
+  .lista-coda{
+    display:flex; flex-wrap:wrap; gap:6px; margin-bottom: 4px;
+  }
+  .lista-coda .pos{
+    font-family: var(--font-mono); font-size: 12px;
+    background: var(--azzurro-chiaro); border:1px solid var(--azzurro);
+    color: var(--blu-piatra-2); border-radius: 6px; padding: 3px 9px;
+  }
+  .lista-coda .pos b{ color: var(--blu-piatra); margin-right:4px; }
+
+  table.tab-alternanza{ width:100%; border-collapse: collapse; font-size: 12.6px; }
+  table.tab-alternanza th{ text-align:left; color:var(--grigio); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; padding: 5px 7px; border-bottom: 2px solid var(--grigio-chiaro); position:sticky; top:0; background:white; }
+  table.tab-alternanza td{ padding: 4.5px 7px; border-bottom: 1px solid #eef1f3; }
+  table.tab-alternanza td.persona-infra{ color: var(--blu-piatra-2); font-weight:600; }
+  table.tab-alternanza td.persona-weekend{ color: #a4432b; font-weight:600; }
+  .tab-alternanza-wrap{ max-height: 420px; overflow-y:auto; border:1px solid var(--grigio-chiaro); border-radius:8px; margin-bottom:8px; }
+  .tab-alternanza-wrap table{ margin:0; }
+  .riga-azioni-pannello{ margin: 0 0 10px; }
+  /* Intestazione visibile solo quando si stampa l'alternanza (vedi @media print) */
+  .intestazione-alternanza-stampa{ display:none; }
+
+  .piede-stampa{ display:none; }
+
+  /* ===== Footer strumenti ===== */
+  .footer-azioni{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    padding-top: 6px;
+  }
+  .footer-nota{
+    font-size: 12px;
+    color: var(--grigio);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .footer-credito{
+    font-size: 11px;
+    color: #9aa5ac;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  .config-box{
+    background: #fff8ee;
+    border: 1px solid #e8c98a;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .config-titolo{ font-weight:700; color:#8a5a00; margin-bottom:3px; font-size:14px; }
+  .config-sotto{ font-size:12.5px; color:#7a6a4a; margin-bottom:10px; line-height:1.5; }
+  .config-riga{ display:flex; gap:8px; flex-wrap:wrap; }
+  .config-riga input{
+    flex: 1 1 320px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 8px 10px;
+    border: 1px solid var(--grigio-chiaro);
+    border-radius: 7px;
+  }
+
+  .legenda{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    font-size: 12px;
+    color: var(--grigio);
+    margin: 10px 0 0;
+    align-items:center;
+  }
+  .legenda .voce{ display:flex; align-items:center; gap:6px; }
+  .legenda .swatch{ width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.12); }
+
+  /* ===== Print ===== */
+  @media print{
+    @page{ size: A4 portrait; margin: 10mm 15mm; }
+    body{ background: white; font-size: 10.5px; }
+    #app{ max-width: none; padding: 0; margin:0; }
+    .no-print{ display:none !important; }
+    .toolbar, .footer-azioni, .legenda{ display:none !important; }
+
+    /* intestazione compatta */
+    .blocco-contatti{ margin-top: 12px !important; }
+    .masthead{ padding-bottom: 6px; margin-bottom: 8px; border-bottom-width: 2px; }
+    .masthead h1{ font-size: 18px; margin: 1px 0; }
+    .masthead .ente{ font-size: 10px; }
+    .masthead .sotto{ font-size: 10.5px; }
+    .badge-periodo{ font-size: 10.5px; padding: 2px 7px; }
+
+    /* la tabella interattiva a schermo non si stampa: si usa la versione a due colonne */
+    .calendario-wrap{ display: none !important; }
+    .calendario-stampa{
+      display: block !important;
+      margin-bottom: 8px;
+      page-break-inside: avoid; break-inside: avoid;
+    }
+    .calendario-stampa table{ width:100%; border-collapse: collapse; font-size: 9.2px; table-layout: fixed; }
+    .calendario-stampa thead th{
+      background: var(--blu-piatra) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      color: white; text-align:left; font-weight:600; text-transform:uppercase;
+      padding: 2.5px 8px; font-size: 7.6px;
+    }
+    .calendario-stampa th.c-data{ width: 21%; }
+    .calendario-stampa tbody td{ padding: 1.3px 8px; border-bottom: 1px solid #eef1f3; }
+    .calendario-stampa tr.festivo td{ background:#fdf6e4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .calendario-stampa tr.superfestivo td{ background:#fbe9cc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .calendario-stampa .tag-mini{
+      display:inline-block; font-size:6px; font-weight:700; letter-spacing:.02em;
+      color:#8a5a00; background:var(--festivo); border-radius:3px; padding:0 3px; margin-left:4px;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .calendario-stampa tr.superfestivo .tag-mini{ color:#6e3900; background:var(--superfestivo); }
+
+    /* elenco coordinatori in turnazione: subito sotto il calendario, stesso foglio */
+    details.pannello-rif{ display:none; }
+    .sezione-titolo{ margin: 0 0 1px; font-size: 12.5px; page-break-before: avoid; break-before: avoid; }
+    .sezione-sotto{ font-size: 8.5px; margin-bottom: 6px; }
+    .sezione-sotto a{ color: inherit; text-decoration: none; font-weight: inherit; }
+    .lista-coordinatori-turno{
+      page-break-before: avoid; break-before: avoid;
+      page-break-inside: avoid; break-inside: avoid;
+      gap: 4px;
+      margin-bottom: 0;
+    }
+    .chip-coordinatore{ padding: 3px 7px; break-inside: avoid; font-size: 8.5px; gap:4px; }
+    .chip-coordinatore .nome{ font-size: 7.6px; }
+    .chip-coordinatore .tel{ font-size: 8px; }
+    .chip-coordinatore.chip-recapito-speciale{
+      background:#fff3d6 !important; border-color:#b3762a !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .piede-stampa{ display:block !important; margin-top: 12px; text-align:right; font-size: 8.5px; color: var(--grigio); }
+
+    /* ===== Stampa dell'alternanza completa (pulsante nel pannello) =====
+       Attiva solo con body.stampa-alternanza: nasconde tutto tranne il pannello
+       e il piede di stampa, mostra la tabella intera (niente scroll) con righe
+       alternate in grigio, leggibili anche in bianco/nero. */
+    body.stampa-alternanza #app > *:not(#dettaglio-alternanza):not(#piede-stampa){ display:none !important; }
+    body.stampa-alternanza #dettaglio-alternanza{ display:block !important; border:none; padding:0; margin:0; }
+    body.stampa-alternanza #app{ display:flex; flex-direction:column; }
+    body.stampa-alternanza #piede-stampa{ order: 99; }
+    body.stampa-alternanza #dettaglio-alternanza summary,
+    body.stampa-alternanza #dettaglio-alternanza .sotto-pannello{ display:none !important; }
+    body.stampa-alternanza .intestazione-alternanza-stampa{
+      display:block; border-bottom: 2px solid var(--blu-piatra); padding-bottom: 6px; margin-bottom: 8px;
+    }
+    body.stampa-alternanza .intestazione-alternanza-stampa .ente{ font-size: 10px; text-transform: uppercase; letter-spacing:.09em; color: var(--grigio); font-weight:600; }
+    body.stampa-alternanza .intestazione-alternanza-stampa h1{ font-size: 18px; margin: 2px 0; color: var(--blu-piatra); }
+    body.stampa-alternanza .intestazione-alternanza-stampa .sotto{ font-size: 10.5px; color: var(--grigio); }
+    body.stampa-alternanza .tab-alternanza-wrap{ max-height:none !important; overflow:visible !important; border:none; border-radius:0; margin:0; }
+    body.stampa-alternanza table.tab-alternanza{ font-size: 10px; }
+    body.stampa-alternanza table.tab-alternanza thead{ display: table-header-group; }
+    body.stampa-alternanza table.tab-alternanza th{
+      position: static; font-size: 8.5px; padding: 3px 8px; color:#fff !important;
+      background: var(--blu-piatra) !important; border-bottom: none;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    body.stampa-alternanza table.tab-alternanza tr{ break-inside: avoid; page-break-inside: avoid; }
+    body.stampa-alternanza table.tab-alternanza td{ padding: 2.6px 8px; border-bottom: 1px solid #c9d0d6; }
+    body.stampa-alternanza table.tab-alternanza tbody tr:nth-child(even) td{
+      background:#e4e8eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    body.stampa-alternanza table.tab-alternanza td.persona-infra,
+    body.stampa-alternanza table.tab-alternanza td.persona-weekend{ color:#111 !important; font-weight:700; }
+    body.stampa-alternanza table.tab-alternanza td.persona-weekend{ border-left: 2px solid #5c6b78; }
+  }
+
+  @media (max-width: 640px){
+    .masthead{ flex-direction:column; align-items:flex-start; }
+    table.calendario{ font-size: 12px; }
+    select.turno-select{ max-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#c2410c;color:#fff;font:600 13px/1.4 -apple-system,Segoe UI,Arial,sans-serif;padding:8px max(16px,env(safe-area-inset-left,0px));text-align:center">AMBIENTE DI PROVA: i dati sono una copia, le modifiche non toccano la versione in uso.</div>
+<div id="app">
+
+  <div class="masthead">
+    <div>
+      <div class="ente">AUSL Toscana Centro - SOS Gestione Infermieristica Mugello</div>
+      <h1>Pronta Disponibilità Direzione Infermieristica</h1>
+      <div class="sotto">Schema reperibilità del mese di <span id="sotto-mese"></span></div>
+    </div>
+    <div class="badge-periodo" id="badge-periodo">—</div>
+  </div>
+
+  <div class="toolbar no-print">
+    <div class="nav-mese">
+      <button class="icon-btn" id="btn-mese-prec" title="Mese precedente">‹</button>
+      <select id="mese-select"></select>
+      <button class="icon-btn" id="btn-mese-succ" title="Mese successivo">›</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="stato-salvataggio" id="stato-salvataggio"><span class="dot"></span><span id="stato-testo">Turni previsti</span></div>
+    <button class="btn btn-secondary" id="btn-sblocca" title="I turni sono protetti da password: sblocca per poterli modificare">🔒 Sblocca modifica turni</button>
+    <button class="btn btn-secondary" id="btn-aggiorna" title="Ricarica i turni più recenti dal foglio condiviso">↻ Aggiorna</button>
+    <button class="btn btn-secondary" id="btn-annulla" disabled title="Annulla l'ultima modifica fatta in questa sessione">↶ Annulla ultima modifica</button>
+    <button class="btn btn-danger-outline" id="btn-ripristina">Ripristina turni previsti</button>
+    <div class="menu-strumenti">
+      <button class="btn btn-secondary" id="btn-menu-strumenti" title="Rubrica coordinatori, orario giornaliero e dashboard turni">🔗 Altri strumenti ▾</button>
+      <div class="dropdown-strumenti" id="dropdown-strumenti" style="display:none;">
+        <a href="non_toccare/rubrica_coordinatori.html" target="_blank" rel="noopener">📇 Rubrica coordinatori</a>
+        <a href="non_toccare/orario_giornaliero.html" target="_blank" rel="noopener">🗓 Orario giornaliero</a>
+        <a href="non_toccare/dashboard_turni.html" target="_blank" rel="noopener">📊 Dashboard turni</a>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-pdf">Genera PDF ↓</button>
+  </div>
+
+  <div class="config-box no-print" id="config-box" style="display:none;">
+    <div class="config-titolo" id="config-titolo">Collega il foglio condiviso</div>
+    <div class="config-sotto" id="config-sotto">Incolla qui l'indirizzo (termina con /exec) ottenuto dalla pubblicazione dello script Google. Finché non lo colleghi, l'app mostra solo i turni previsti e le modifiche restano su questo browser.</div>
+    <div class="config-riga">
+      <input type="text" id="config-input" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-primary" id="config-salva">Collega</button>
+      <button class="btn btn-secondary" id="config-ignora">Continua senza</button>
+    </div>
+  </div>
+
+  <div class="calendario-wrap">
+    <table class="calendario">
+      <thead>
+        <tr>
+          <th class="col-giorno">Data</th>
+          <th class="col-festivo-tag"></th>
+          <th class="col-turno">Mattina</th>
+          <th class="col-turno">Pomeriggio</th>
+          <th class="col-turno">Notte</th>
+        </tr>
+      </thead>
+      <tbody id="calendario-body"></tbody>
+    </table>
+  </div>
+
+  <!-- versione compatta a due colonne, usata solo per la stampa/PDF -->
+  <div class="calendario-stampa" id="calendario-stampa"></div>
+
+  <div class="legenda no-print">
+    <span class="voce"><span class="swatch" style="background:#fdf6e4;border-color:#d9ab35"></span> Festivo / Domenica</span>
+    <span class="voce"><span class="swatch" style="background:#fbe9cc;border-color:#c97a1c"></span> Superfestivo (rotazione dedicata)</span>
+    <span class="voce"><span class="swatch" style="background:#fff8ee;border-color:#b3762a"></span> Turno modificato manualmente</span>
+  </div>
+
+  <div class="blocco-contatti" style="margin-top:34px;">
+    <h2 class="sezione-titolo">Coordinatori in turnazione</h2>
+    <div class="sezione-sotto">Recapiti di chi partecipa alla pronta disponibilità. Per aggiungere, correggere o escludere qualcuno usa la <a href="non_toccare/rubrica_coordinatori.html" target="_blank" rel="noopener">rubrica coordinatori</a> (si apre in una scheda separata): questa lista si aggiorna da sola. Per un riepilogo dei turni svolti nel corso dell'anno a confronto con quelli previsti, vedi la <a href="non_toccare/dashboard_turni.html" target="_blank" rel="noopener">dashboard turni</a>.</div>
+    <div class="lista-coordinatori-turno" id="lista-coordinatori-turno"></div>
+  </div>
+
+  <div class="piede-stampa" id="piede-stampa"></div>
+
+  <details class="pannello-rif no-print" id="dettaglio-superfestivi">
+    <summary>Calendario completo rotazione superfestivi (2022 – 2034)</summary>
+    <div class="sotto-pannello">Storico e assegnazioni future della rotazione dedicata alle festività maggiori. Le celle vuote (dal 2029) non sono ancora assegnate.</div>
+    <div class="tabella-scroll">
+      <table class="tab-superfestivi">
+        <thead><tr id="superfestivi-storico-head"></tr></thead>
+        <tbody id="superfestivi-storico-body"></tbody>
+      </table>
+    </div>
+    <div class="sotto-pannello" style="margin-top:6px;">Ordine di rotazione per le prossime assegnazioni (dal 2029, si riparte da chi è meno in coda):</div>
+    <div class="lista-coda" id="superfestivi-coda"></div>
+  </details>
+
+  <details class="pannello-rif no-print" id="dettaglio-alternanza">
+    <summary>Alternanza completa turni coordinatori (ottobre 2026 – dicembre 2027)</summary>
+    <div class="intestazione-alternanza-stampa">
+      <div class="ente">AUSL Toscana Centro - SOS Gestione Infermieristica Mugello</div>
+      <h1>Alternanza completa turni coordinatori</h1>
+      <div class="sotto">Pronta disponibilità, da ottobre 2026 a dicembre 2027 · infrasettimanale (lun-gio) e weekend (ven-dom)</div>
+    </div>
+    <div class="sotto-pannello">Sequenza settimanale di chi è di turno, calcolata rispettando l'alternanza infrasettimanale/weekend e l'equità tra i 13-14 coordinatori.</div>
+    <div class="riga-azioni-pannello no-print">
+      <button class="btn btn-secondary" id="btn-stampa-alternanza" title="Stampa o salva in PDF l'alternanza completa, su fogli A4">🖨 Stampa alternanza</button>
+    </div>
+    <div class="tab-alternanza-wrap">
+      <table class="tab-alternanza">
+        <thead><tr><th>Settimana</th><th>Infrasettimanale</th><th>Weekend</th></tr></thead>
+        <tbody id="alternanza-body"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="footer-azioni no-print">
+    <button class="btn btn-secondary" id="btn-esporta">Esporta dati (backup)</button>
+    <label class="btn btn-secondary" style="margin:0;">
+      Importa dati
+      <input type="file" id="input-importa" accept="application/json" style="display:none;">
+    </label>
+  </div>
+  <div class="footer-nota no-print">
+    I turni mostrati riprendono lo schema di alternanza e la rotazione superfestivi già concordati. Le modifiche fatte qui restano salvate automaticamente su questo dispositivo/account; usa “Esporta dati” per conservare una copia di sicurezza. “Genera PDF” prepara la stampa del mese corrente: nella finestra di stampa scegli “Salva come PDF”.
+  </div>
+  <div class="footer-credito no-print" id="footer-credito"></div>
+
+</div>
+
+<script id="data-bundle" type="application/json">{"schedule":{"2026-10-01":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-10-02":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-10-03":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-10-04":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-10-05":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-10-06":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-10-07":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-10-08":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-10-09":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-10-10":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-10-11":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-10-12":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-10-13":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-10-14":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-10-15":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-10-16":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-10-17":{"mattina":null,"pomeriggio":"PACINI","notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-10-18":{"mattina":"PACINI","pomeriggio":"PACINI","notte":"PACINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-10-19":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-10-20":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-10-21":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-10-22":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-10-23":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-10-24":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-10-25":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-10-26":{"mattina":null,"pomeriggio":null,"notte":"NESI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-10-27":{"mattina":null,"pomeriggio":null,"notte":"NESI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-10-28":{"mattina":null,"pomeriggio":null,"notte":"NESI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-10-29":{"mattina":null,"pomeriggio":null,"notte":"NESI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-10-30":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-10-31":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-11-01":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":true,"giorno_settimana":"Domenica"},"2026-11-02":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-11-03":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-11-04":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-11-05":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-11-06":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-11-07":{"mattina":null,"pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-11-08":{"mattina":"POLIDORI","pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-11-09":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-11-10":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-11-11":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-11-12":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-11-13":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-11-14":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-11-15":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-11-16":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-11-17":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-11-18":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-11-19":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-11-20":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-11-21":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-11-22":{"mattina":"ANGIONE","pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-11-23":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-11-24":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-11-25":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-11-26":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-11-27":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-11-28":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-11-29":{"mattina":"CINQUEGRANA","pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-11-30":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-12-01":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-12-02":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-12-03":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-12-04":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-12-05":{"mattina":null,"pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-12-06":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-12-07":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-12-08":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":true,"giorno_settimana":"Martedì"},"2026-12-09":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-12-10":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-12-11":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-12-12":{"mattina":null,"pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-12-13":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-12-14":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-12-15":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-12-16":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-12-17":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-12-18":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2026-12-19":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2026-12-20":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-12-21":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-12-22":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-12-23":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-12-24":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2026-12-25":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":true,"giorno_settimana":"Venerdì"},"2026-12-26":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":true,"giorno_settimana":"Sabato"},"2026-12-27":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2026-12-28":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2026-12-29":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2026-12-30":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2026-12-31":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":true,"giorno_settimana":"Giovedì"},"2027-01-01":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":true,"giorno_settimana":"Venerdì"},"2027-01-02":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-01-03":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-01-04":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-01-05":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-01-06":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":true,"giorno_settimana":"Mercoledì"},"2027-01-07":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-01-08":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-01-09":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-01-10":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-01-11":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-01-12":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-01-13":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-01-14":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-01-15":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-01-16":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-01-17":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-01-18":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-01-19":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-01-20":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-01-21":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-01-22":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-01-23":{"mattina":null,"pomeriggio":"PACINI","notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-01-24":{"mattina":"PACINI","pomeriggio":"PACINI","notte":"PACINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-01-25":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-01-26":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-01-27":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-01-28":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-01-29":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-01-30":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-01-31":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-02-01":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-02-02":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-02-03":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-02-04":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-02-05":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-02-06":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-02-07":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-02-08":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-02-09":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-02-10":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-02-11":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-02-12":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-02-13":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-02-14":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-02-15":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-02-16":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-02-17":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-02-18":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-02-19":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-02-20":{"mattina":null,"pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-02-21":{"mattina":"POLIDORI","pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-02-22":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-02-23":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-02-24":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-02-25":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-02-26":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-02-27":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-02-28":{"mattina":"ANGIONE","pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-03-01":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-03-02":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-03-03":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-03-04":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-03-05":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-03-06":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-03-07":{"mattina":"CINQUEGRANA","pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-03-08":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-03-09":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-03-10":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-03-11":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-03-12":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-03-13":{"mattina":null,"pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-03-14":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-03-15":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-03-16":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-03-17":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-03-18":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-03-19":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-03-20":{"mattina":null,"pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-03-21":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-03-22":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-03-23":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-03-24":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-03-25":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-03-26":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-03-27":{"mattina":null,"pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-03-28":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":true,"giorno_settimana":"Domenica"},"2027-03-29":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":true,"giorno_settimana":"Lunedì"},"2027-03-30":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-03-31":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-04-01":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-04-02":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-04-03":{"mattina":null,"pomeriggio":"VIERI","notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-04-04":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-04-05":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-04-06":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-04-07":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-04-08":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-04-09":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-04-10":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-04-11":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-04-12":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-04-13":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-04-14":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-04-15":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-04-16":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-04-17":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-04-18":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-04-19":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-04-20":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-04-21":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-04-22":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-04-23":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-04-24":{"mattina":null,"pomeriggio":"PACINI","notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-04-25":{"mattina":"PACINI","pomeriggio":"PACINI","notte":"PACINI","festivo":true,"superfestivo":true,"giorno_settimana":"Domenica"},"2027-04-26":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-04-27":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-04-28":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-04-29":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-04-30":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-05-01":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":true,"giorno_settimana":"Sabato"},"2027-05-02":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-05-03":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-05-04":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-05-05":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-05-06":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-05-07":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-05-08":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-05-09":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-05-10":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-05-11":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-05-12":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-05-13":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-05-14":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-05-15":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-05-16":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-05-17":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-05-18":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-05-19":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-05-20":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-05-21":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-05-22":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-05-23":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-05-24":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-05-25":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-05-26":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-05-27":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-05-28":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-05-29":{"mattina":null,"pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-05-30":{"mattina":"POLIDORI","pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-05-31":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-06-01":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-06-02":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":true,"giorno_settimana":"Mercoledì"},"2027-06-03":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-06-04":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-06-05":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-06-06":{"mattina":"ANGIONE","pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-06-07":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-06-08":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-06-09":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-06-10":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-06-11":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-06-12":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-06-13":{"mattina":"CINQUEGRANA","pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-06-14":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-06-15":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-06-16":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-06-17":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-06-18":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-06-19":{"mattina":null,"pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-06-20":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-06-21":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-06-22":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-06-23":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-06-24":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-06-25":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-06-26":{"mattina":null,"pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-06-27":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-06-28":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-06-29":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-06-30":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-07-01":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-07-02":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-07-03":{"mattina":null,"pomeriggio":"VIERI","notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-07-04":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-07-05":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-07-06":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-07-07":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-07-08":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-07-09":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-07-10":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-07-11":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-07-12":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-07-13":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-07-14":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-07-15":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-07-16":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-07-17":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-07-18":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-07-19":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-07-20":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-07-21":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-07-22":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-07-23":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-07-24":{"mattina":null,"pomeriggio":"PACINI","notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-07-25":{"mattina":"PACINI","pomeriggio":"PACINI","notte":"PACINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-07-26":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-07-27":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-07-28":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-07-29":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-07-30":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-07-31":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-08-01":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-08-02":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-08-03":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-08-04":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-08-05":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-08-06":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-08-07":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-08-08":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-08-09":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-08-10":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":true,"giorno_settimana":"Martedì"},"2027-08-11":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-08-12":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-08-13":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-08-14":{"mattina":null,"pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-08-15":{"mattina":"POLIDORI","pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":true,"superfestivo":true,"giorno_settimana":"Domenica"},"2027-08-16":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-08-17":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-08-18":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-08-19":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-08-20":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-08-21":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-08-22":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-08-23":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-08-24":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-08-25":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-08-26":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-08-27":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-08-28":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-08-29":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-08-30":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-08-31":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-09-01":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-09-02":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-09-03":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-09-04":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-09-05":{"mattina":"ANGIONE","pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-09-06":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-09-07":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-09-08":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-09-09":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-09-10":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-09-11":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-09-12":{"mattina":"CINQUEGRANA","pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-09-13":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-09-14":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-09-15":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-09-16":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-09-17":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-09-18":{"mattina":null,"pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-09-19":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-09-20":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-09-21":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-09-22":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-09-23":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-09-24":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-09-25":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-09-26":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-09-27":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-09-28":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-09-29":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-09-30":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-10-01":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-10-02":{"mattina":null,"pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-10-03":{"mattina":"DELLA VALLE","pomeriggio":"DELLA VALLE","notte":"DELLA VALLE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-10-04":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-10-05":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-10-06":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-10-07":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-10-08":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-10-09":{"mattina":null,"pomeriggio":"VIERI","notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-10-10":{"mattina":"VIERI","pomeriggio":"VIERI","notte":"VIERI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-10-11":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-10-12":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-10-13":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-10-14":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-10-15":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-10-16":{"mattina":null,"pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-10-17":{"mattina":"GUIDOTTI","pomeriggio":"GUIDOTTI","notte":"GUIDOTTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-10-18":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-10-19":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-10-20":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-10-21":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-10-22":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-10-23":{"mattina":null,"pomeriggio":"PACINI","notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-10-24":{"mattina":"PACINI","pomeriggio":"PACINI","notte":"PACINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-10-25":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-10-26":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-10-27":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-10-28":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-10-29":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-10-30":{"mattina":null,"pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-10-31":{"mattina":"DI VAIO","pomeriggio":"DI VAIO","notte":"DI VAIO","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-11-01":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":true,"giorno_settimana":"Lunedì"},"2027-11-02":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-11-03":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-11-04":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-11-05":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-11-06":{"mattina":null,"pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-11-07":{"mattina":"DOLABELLI","pomeriggio":"DOLABELLI","notte":"DOLABELLI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-11-08":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-11-09":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-11-10":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-11-11":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-11-12":{"mattina":null,"pomeriggio":null,"notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-11-13":{"mattina":null,"pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-11-14":{"mattina":"POLIDORI","pomeriggio":"POLIDORI","notte":"POLIDORI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-11-15":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-11-16":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-11-17":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-11-18":{"mattina":null,"pomeriggio":null,"notte":"DELLA VALLE","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-11-19":{"mattina":null,"pomeriggio":null,"notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-11-20":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-11-21":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-11-22":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-11-23":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-11-24":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-11-25":{"mattina":null,"pomeriggio":null,"notte":"VIERI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-11-26":{"mattina":null,"pomeriggio":null,"notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-11-27":{"mattina":null,"pomeriggio":"PIERINI","notte":"PIERINI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-11-28":{"mattina":"PIERINI","pomeriggio":"PIERINI","notte":"PIERINI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-11-29":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-11-30":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-12-01":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-12-02":{"mattina":null,"pomeriggio":null,"notte":"GUIDOTTI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-12-03":{"mattina":null,"pomeriggio":null,"notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-12-04":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-12-05":{"mattina":"ANGIONE","pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-12-06":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-12-07":{"mattina":null,"pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-12-08":{"mattina":"CINQUEGRANA","pomeriggio":"CINQUEGRANA","notte":"CINQUEGRANA","festivo":true,"superfestivo":true,"giorno_settimana":"Mercoledì"},"2027-12-09":{"mattina":null,"pomeriggio":null,"notte":"CINQUEGRANA","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-12-10":{"mattina":null,"pomeriggio":null,"notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-12-11":{"mattina":null,"pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-12-12":{"mattina":"BONAVITA","pomeriggio":"BONAVITA","notte":"BONAVITA","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-12-13":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-12-14":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-12-15":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-12-16":{"mattina":null,"pomeriggio":null,"notte":"PACINI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-12-17":{"mattina":null,"pomeriggio":null,"notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-12-18":{"mattina":null,"pomeriggio":"SARTI","notte":"SARTI","festivo":false,"superfestivo":false,"giorno_settimana":"Sabato"},"2027-12-19":{"mattina":"SARTI","pomeriggio":"SARTI","notte":"SARTI","festivo":true,"superfestivo":false,"giorno_settimana":"Domenica"},"2027-12-20":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-12-21":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-12-22":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-12-23":{"mattina":null,"pomeriggio":null,"notte":"DI VAIO","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-12-24":{"mattina":null,"pomeriggio":"DALLAI","notte":"DALLAI","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"},"2027-12-25":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":true,"giorno_settimana":"Sabato"},"2027-12-26":{"mattina":"DALLAI","pomeriggio":"DALLAI","notte":"DALLAI","festivo":true,"superfestivo":true,"giorno_settimana":"Domenica"},"2027-12-27":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Lunedì"},"2027-12-28":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Martedì"},"2027-12-29":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Mercoledì"},"2027-12-30":{"mattina":null,"pomeriggio":null,"notte":"DOLABELLI","festivo":false,"superfestivo":false,"giorno_settimana":"Giovedì"},"2027-12-31":{"mattina":null,"pomeriggio":"ANGIONE","notte":"ANGIONE","festivo":false,"superfestivo":false,"giorno_settimana":"Venerdì"}},"coordinatori":[{"cognome":"ANGIONE","nome":"Mario","tel1":"","tel2":""},{"cognome":"BONAVITA","nome":"Claudia","tel1":"339.6308939","tel2":""},{"cognome":"CINQUEGRANA","nome":"Elisabetta","tel1":"392.4578086","tel2":""},{"cognome":"DALLAI","nome":"Lapo","tel1":"","tel2":""},{"cognome":"DELLA VALLE","nome":"Donella","tel1":"","tel2":""},{"cognome":"DI VAIO","nome":"Luciana","tel1":"334.2221863","tel2":""},{"cognome":"DOLABELLI","nome":"Enrico","tel1":"331.2325142","tel2":""},{"cognome":"GUIDOTTI","nome":"Sara","tel1":"338.4710270","tel2":""},{"cognome":"PACINI","nome":"Pier Luca","tel1":"","tel2":""},{"cognome":"PIERINI","nome":"Michela","tel1":"","tel2":""},{"cognome":"POLIDORI","nome":"Claudia","tel1":"339.3354861","tel2":""},{"cognome":"SARTI","nome":"Laura","tel1":"339.6800826","tel2":"055.293377"},{"cognome":"VIERI","nome":"Lisa","tel1":"328.8996142","tel2":"335.6138118"}],"superfestivi":[{"periodo":"1 Novembre 2026","desc":"Tutti i Santi","persona":"DALLAI"},{"periodo":"8 Dicembre 2026","desc":"Immacolata Concezione","persona":"DOLABELLI"},{"periodo":"25-26 Dicembre 2026","desc":"Natale e Santo Stefano","persona":"VIERI"},{"periodo":"1 Gennaio 2027","desc":"Capodanno","persona":"SARTI"},{"periodo":"6 Gennaio 2027","desc":"Epifania","persona":"PIERINI"},{"periodo":"28-29 Marzo 2027","desc":"Pasqua e Pasquetta","persona":"DELLA VALLE"},{"periodo":"25 Aprile 2027","desc":"Liberazione","persona":"PACINI"},{"periodo":"1 Maggio 2027","desc":"Festa dei Lavoratori","persona":"DI VAIO"},{"periodo":"2 Giugno 2027","desc":"Festa della Repubblica","persona":"GUIDOTTI"},{"periodo":"10 Agosto 2027","desc":"San Lorenzo","persona":"SARTI"},{"periodo":"15 Agosto 2027","desc":"Ferragosto","persona":"POLIDORI"},{"periodo":"1 Novembre 2027","desc":"Tutti i Santi","persona":"BONAVITA"},{"periodo":"8 Dicembre 2027","desc":"Immacolata Concezione","persona":"CINQUEGRANA"},{"periodo":"25-26 Dicembre 2027","desc":"Natale e Santo Stefano","persona":"DALLAI"}],"months":[{"y":2026,"m":10,"label":"Ottobre 2026"},{"y":2026,"m":11,"label":"Novembre 2026"},{"y":2026,"m":12,"label":"Dicembre 2026"},{"y":2027,"m":1,"label":"Gennaio 2027"},{"y":2027,"m":2,"label":"Febbraio 2027"},{"y":2027,"m":3,"label":"Marzo 2027"},{"y":2027,"m":4,"label":"Aprile 2027"},{"y":2027,"m":5,"label":"Maggio 2027"},{"y":2027,"m":6,"label":"Giugno 2027"},{"y":2027,"m":7,"label":"Luglio 2027"},{"y":2027,"m":8,"label":"Agosto 2027"},{"y":2027,"m":9,"label":"Settembre 2027"},{"y":2027,"m":10,"label":"Ottobre 2027"},{"y":2027,"m":11,"label":"Novembre 2027"},{"y":2027,"m":12,"label":"Dicembre 2027"}],"alternanza":[{"settimana":"28 set - 04 ott 2026","infra":"DALLAI","weekend":"GUIDOTTI"},{"settimana":"05 ott 2026 - 11 ott 2026","infra":"ANGIONE","weekend":"DOLABELLI"},{"settimana":"12 ott 2026 - 18 ott 2026","infra":"CINQUEGRANA","weekend":"PACINI"},{"settimana":"19 ott 2026 - 25 ott 2026","infra":"BONAVITA","weekend":"DI VAIO"},{"settimana":"26 ott 2026 - 01 nov 2026","infra":"NESI","weekend":"DALLAI"},{"settimana":"02 nov 2026 - 08 nov 2026","infra":"DELLA VALLE","weekend":"POLIDORI"},{"settimana":"09 nov 2026 - 15 nov 2026","infra":"SARTI","weekend":"PIERINI"},{"settimana":"16 nov 2026 - 22 nov 2026","infra":"VIERI","weekend":"ANGIONE"},{"settimana":"23 nov 2026 - 29 nov 2026","infra":"GUIDOTTI","weekend":"CINQUEGRANA"},{"settimana":"30 nov 2026 - 06 dic 2026","infra":"DOLABELLI","weekend":"BONAVITA"},{"settimana":"07 dic 2026 - 13 dic 2026","infra":"DOLABELLI","weekend":"DELLA VALLE"},{"settimana":"14 dic 2026 - 20 dic 2026","infra":"PACINI","weekend":"SARTI"},{"settimana":"21 dic 2026 - 27 dic 2026","infra":"DI VAIO","weekend":"VIERI"},{"settimana":"28 dic 2026 - 03 gen 2027","infra":"DALLAI","weekend":"SARTI"},{"settimana":"04 gen 2027 - 10 gen 2027","infra":"PIERINI","weekend":"GUIDOTTI"},{"settimana":"11 gen 2027 - 17 gen 2027","infra":"POLIDORI","weekend":"DOLABELLI"},{"settimana":"18 gen 2027 - 24 gen 2027","infra":"ANGIONE","weekend":"PACINI"},{"settimana":"25 gen 2027 - 31 gen 2027","infra":"CINQUEGRANA","weekend":"DI VAIO"},{"settimana":"01 feb 2027 - 07 feb 2027","infra":"BONAVITA","weekend":"DALLAI"},{"settimana":"08 feb 2027 - 14 feb 2027","infra":"DELLA VALLE","weekend":"PIERINI"},{"settimana":"15 feb 2027 - 21 feb 2027","infra":"VIERI","weekend":"POLIDORI"},{"settimana":"22 feb 2027 - 28 feb 2027","infra":"SARTI","weekend":"ANGIONE"},{"settimana":"01 mar 2027 - 07 mar 2027","infra":"GUIDOTTI","weekend":"CINQUEGRANA"},{"settimana":"08 mar 2027 - 14 mar 2027","infra":"DOLABELLI","weekend":"BONAVITA"},{"settimana":"15 mar 2027 - 21 mar 2027","infra":"PACINI","weekend":"DELLA VALLE"},{"settimana":"22 mar 2027 - 28 mar 2027","infra":"DI VAIO","weekend":"DELLA VALLE"},{"settimana":"29 mar 2027 - 04 apr 2027","infra":"DELLA VALLE","weekend":"VIERI"},{"settimana":"05 apr 2027 - 11 apr 2027","infra":"PIERINI","weekend":"SARTI"},{"settimana":"12 apr 2027 - 18 apr 2027","infra":"POLIDORI","weekend":"GUIDOTTI"},{"settimana":"19 apr 2027 - 25 apr 2027","infra":"ANGIONE","weekend":"PACINI"},{"settimana":"26 apr 2027 - 02 mag 2027","infra":"CINQUEGRANA","weekend":"DI VAIO"},{"settimana":"03 mag 2027 - 09 mag 2027","infra":"BONAVITA","weekend":"DOLABELLI"},{"settimana":"10 mag 2027 - 16 mag 2027","infra":"DELLA VALLE","weekend":"DALLAI"},{"settimana":"17 mag 2027 - 23 mag 2027","infra":"VIERI","weekend":"PIERINI"},{"settimana":"24 mag 2027 - 30 mag 2027","infra":"SARTI","weekend":"POLIDORI"},{"settimana":"31 mag 2027 - 06 giu 2027","infra":"GUIDOTTI","weekend":"ANGIONE"},{"settimana":"07 giu 2027 - 13 giu 2027","infra":"PACINI","weekend":"CINQUEGRANA"},{"settimana":"14 giu 2027 - 20 giu 2027","infra":"DI VAIO","weekend":"BONAVITA"},{"settimana":"21 giu 2027 - 27 giu 2027","infra":"DOLABELLI","weekend":"DELLA VALLE"},{"settimana":"28 giu 2027 - 04 lug 2027","infra":"DALLAI","weekend":"VIERI"},{"settimana":"05 lug 2027 - 11 lug 2027","infra":"PIERINI","weekend":"SARTI"},{"settimana":"12 lug 2027 - 18 lug 2027","infra":"POLIDORI","weekend":"GUIDOTTI"},{"settimana":"19 lug 2027 - 25 lug 2027","infra":"ANGIONE","weekend":"PACINI"},{"settimana":"26 lug 2027 - 01 ago 2027","infra":"CINQUEGRANA","weekend":"DI VAIO"},{"settimana":"02 ago 2027 - 08 ago 2027","infra":"BONAVITA","weekend":"DOLABELLI"},{"settimana":"09 ago 2027 - 15 ago 2027","infra":"SARTI","weekend":"POLIDORI"},{"settimana":"16 ago 2027 - 22 ago 2027","infra":"DELLA VALLE","weekend":"DALLAI"},{"settimana":"23 ago 2027 - 29 ago 2027","infra":"VIERI","weekend":"PIERINI"},{"settimana":"30 ago 2027 - 05 set 2027","infra":"GUIDOTTI","weekend":"ANGIONE"},{"settimana":"06 set 2027 - 12 set 2027","infra":"PACINI","weekend":"CINQUEGRANA"},{"settimana":"13 set 2027 - 19 set 2027","infra":"DI VAIO","weekend":"BONAVITA"},{"settimana":"20 set 2027 - 26 set 2027","infra":"DOLABELLI","weekend":"SARTI"},{"settimana":"27 set 2027 - 03 ott 2027","infra":"POLIDORI","weekend":"DELLA VALLE"},{"settimana":"04 ott 2027 - 10 ott 2027","infra":"DALLAI","weekend":"VIERI"},{"settimana":"11 ott 2027 - 17 ott 2027","infra":"PIERINI","weekend":"GUIDOTTI"},{"settimana":"18 ott 2027 - 24 ott 2027","infra":"ANGIONE","weekend":"PACINI"},{"settimana":"25 ott 2027 - 31 ott 2027","infra":"CINQUEGRANA","weekend":"DI VAIO"},{"settimana":"01 nov 2027 - 07 nov 2027","infra":"BONAVITA","weekend":"DOLABELLI"},{"settimana":"08 nov 2027 - 14 nov 2027","infra":"SARTI","weekend":"POLIDORI"},{"settimana":"15 nov 2027 - 21 nov 2027","infra":"DELLA VALLE","weekend":"DALLAI"},{"settimana":"22 nov 2027 - 28 nov 2027","infra":"VIERI","weekend":"PIERINI"},{"settimana":"29 nov 2027 - 05 dic 2027","infra":"GUIDOTTI","weekend":"ANGIONE"},{"settimana":"06 dic 2027 - 12 dic 2027","infra":"CINQUEGRANA","weekend":"BONAVITA"},{"settimana":"13 dic 2027 - 19 dic 2027","infra":"PACINI","weekend":"SARTI"},{"settimana":"20 dic 2027 - 26 dic 2027","infra":"DI VAIO","weekend":"DALLAI"},{"settimana":"27 dic 2027 - 02 gen 2028","infra":"DOLABELLI","weekend":"ANGIONE"}],"superfestivi_storico":{"headers":["1 Gennaio","Epifania (6 Gen)","Pasqua e Pasquetta","25 Aprile","1 Maggio","2 Giugno","10 Agosto","15 Agosto","1 Novembre","8 Dicembre","25-26 Dicembre","31 Dicembre"],"anni":[{"anno":2022,"valori":["","","","DI VAIO","BRASCHI","","ABBARCHI","DOLABELLI","DI VAIO","BRASCHI","SCHEGGI","BONAVITA"]},{"anno":2023,"valori":["BONAVITA","CINQUEGRANA","VIERI","BRASCHI","SCHEGGI","ABBARCHI","DOLABELLI","DI VAIO","BRASCHI","SCHEGGI","BONAVITA","NESI"]},{"anno":2024,"valori":["NESI","VIERI","POLIDORI","BRASCHI","BONAVITA","DOLABELLI","DI VAIO","BRASCHI","BRASCHI","BONAVITA","NESI","CINQUEGRANA"]},{"anno":2025,"valori":["CINQUEGRANA","BONAVITA","DOLABELLI","POLIDORI","DI VAIO","POLIDORI","NESI","CINQUEGRANA","POLIDORI","DI VAIO","POLIDORI","VIERI"]},{"anno":2026,"valori":["VIERI","DOLABELLI","DI VAIO","NESI","CINQUEGRANA","NESI","POLIDORI","BONAVITA","DALLAI","DOLABELLI","VIERI","SARTI"]},{"anno":2027,"valori":["SARTI","PIERINI","DELLA VALLE","PACINI","DI VAIO","GUIDOTTI","SARTI","POLIDORI","BONAVITA","CINQUEGRANA","DALLAI","ANGIONE"]},{"anno":2028,"valori":["ANGIONE","","","","","","","","","","",""]},{"anno":2029,"valori":["","","","","","","","","","","",""]},{"anno":2030,"valori":["","","","","","","","","","","",""]},{"anno":2031,"valori":["","","","","","","","","","","",""]},{"anno":2032,"valori":["","","","","","","","","","","",""]},{"anno":2033,"valori":["","","","","","","","","","","",""]},{"anno":2034,"valori":["","","","","","","","","","","",""]}],"coda":[{"pos":1,"nome":"PIERINI"},{"pos":2,"nome":"DELLA VALLE"},{"pos":3,"nome":"PACINI"},{"pos":4,"nome":"GUIDOTTI"},{"pos":5,"nome":"ANGIONE"},{"pos":6,"nome":"SARTI"},{"pos":7,"nome":"DALLAI"},{"pos":8,"nome":"VIERI"},{"pos":9,"nome":"CINQUEGRANA"},{"pos":10,"nome":"DOLABELLI"},{"pos":11,"nome":"POLIDORI"},{"pos":12,"nome":"BONAVITA"},{"pos":13,"nome":"DI VAIO"}]}}</script>
+<script>
+(function(){
+  "use strict";
+
+  var BUNDLE = JSON.parse(document.getElementById('data-bundle').textContent);
+  var DEFAULT_SCHEDULE = BUNDLE.schedule;   // { 'YYYY-MM-DD': {mattina,pomeriggio,notte,festivo,superfestivo,giorno_settimana} }
+  var COORDINATORI = BUNDLE.coordinatori;   // [{cognome,nome,tel1,tel2,nota}]
+  var SUPERFESTIVI = BUNDLE.superfestivi;   // [{periodo,desc,persona}]
+  var MONTHS = BUNDLE.months;               // [{y,m,label}]
+
+  // ============================================================
+  // COLLEGAMENTO AL FOGLIO CONDIVISO (Google Apps Script)
+  // Incolla qui l'URL ottenuto da Distribuisci > Nuova distribuzione
+  // (deve finire con /exec). Lasciando vuoto, l'app funziona in sola
+  // lettura con i turni previsti, salvando solo su questo browser.
+  // ============================================================
+  var API_URL = "https://script.google.com/macros/s/AKfycbwAJI-jy4AE_Y3Db2SYbUJRMh-UHvpXC8VMmUBAtCYGqAeOsKYzNEvq5Wca68nYynyM/exec";
+  var LOCAL_URL_KEY = 'pd-apps-script-url';
+
+  // Aggiorna qui il numero (e la data) quando fai modifiche rilevanti all'app.
+  // 1.5.12 (5 dic 2026): aggiunto nel menu "🔗 Altri strumenti" il link alla
+  // nuova pagina non_toccare/orario_giornaliero.html. Nessuna modifica a
+  // turni, rotazione o dati.
+  // 1.5.11 (5 dic 2026): all'apertura la pagina mostra il mese in corso invece
+  // di tornare sempre a ottobre 2026 (primo mese del calendario gestito).
+  // 1.5.10 (7 ott 2026): pulsante "Stampa alternanza" dentro il pannello
+  // "Alternanza completa turni coordinatori": stampa/salva in PDF l'intera
+  // tabella (non solo la parte visibile nello scroll) su fogli A4, con
+  // intestazione propria, righe alternate in grigio per la leggibilita' in
+  // bianco/nero e intestazione di tabella ripetuta a ogni pagina. Il "Genera
+  // PDF" del mese non cambia. Nessuna modifica a dati/turni.
+  // 1.5.9 (29 set 2026): l'elenco "Coordinatori in turnazione" (e il relativo
+  // PDF mensile) ora puo' includere anche recapiti che NON partecipano ai
+  // turni (partecipa_reperibilita=false in rubrica), quando hanno il nuovo
+  // flag indipendente "Mostra comunque nell'elenco/PDF PD" (mostra_sempre_pd,
+  // gestito da rubrica_coordinatori.html, colonna MostraSemprePD in
+  // Code.gs). Richiesta di Enrico: un cellulare condiviso tra i reperibili
+  // deve comparire in questo elenco/PDF assieme a tutto il personale, ma
+  // senza entrare nel giro delle reperibilita' (niente voce nei menu di
+  // assegnazione turno, che restano filtrati solo da partecipa_reperibilita
+  // — COGNOMI, invariato). Questi recapiti compaiono sempre in fondo
+  // all'elenco (dopo tutti i coordinatori in ordine alfabetico) e con
+  // evidenza grafica dedicata (bordo/sfondo ambra + icona ☎, sia a schermo
+  // sia nel PDF). Nessuna modifica a SEED_ROWS/schema turni: non serve
+  // "Ripristina turni previsti".
+  // 1.5.8 (28 set 2026): due correzioni alla tabella storica superfestivi,
+  // segnalate da Enrico dopo aver riletto la v1.5.7. a) Cella 25 Aprile 2026:
+  // era DALLAI, in realta' l'ha fatta NESI (errore preesistente nello storico
+  // riportato da Enrico, non legato al ricalcolo di oggi). b) Ricalcolata la
+  // coda di rotazione superfestivi dal 2028 in poi (prima: CINQUEGRANA,
+  // VIERI, ANGIONE, PIERINI, DELLA VALLE, PACINI, DI VAIO, GUIDOTTI, SARTI,
+  // POLIDORI, BONAVITA, DOLABELLI, DALLAI), per tenere conto delle modifiche
+  // 2026-27 fatte oggi (Dolabelli/Cinquegrana 8 Dicembre, Sarti/Angione
+  // Capodanno). Criterio concordato con Enrico: chi ha fatto MENO
+  // superfestivi in totale nello storico 2022-2027 va piu' avanti in coda
+  // (contati tutti gli slot annuali una volta sola, senza doppio conteggio
+  // tra le colonne "1 Gennaio" e "31 Dicembre" che indicano lo stesso turno
+  // su due righe consecutive); a parita' di conteggio, va avanti chi ha
+  // fatto l'ultimo turno piu' indietro nel tempo. Nuova coda: PIERINI,
+  // DELLA VALLE, PACINI, GUIDOTTI, ANGIONE, SARTI, DALLAI, VIERI,
+  // CINQUEGRANA, DOLABELLI, POLIDORI, BONAVITA, DI VAIO. Persone non piu' in
+  // turnazione (BRASCHI, SCHEGGI, ABBARCHI, NESI) escluse dalla coda ma
+  // conteggiate nello storico per correttezza del computo.
+  // 1.5.7 (28 set 2026): 3 correzioni di Enrico dopo aver visto la v1.5.6 in
+  // app. a) Dolabelli resta SOLO con l'8/12/2026 (non più anche l'8/12/2027,
+  // che passa a CINQUEGRANA, senza superfestivi nel 2027): di conseguenza
+  // ricalcolato anche il resto di dicembre 2027 (10-12 -> BONAVITA, 17-19 ->
+  // SARTI, 27-30 -> DOLABELLI). b) Sarti resta SOLO con Capodanno 2026-27
+  // (non più anche 2027-28): il 31/12/2027 torna ad ANGIONE, valore corretto
+  // che c'era già prima della v1.5.6 e che un mio errore aveva sovrascritto
+  // per sbaglio con Sarti. c) Tabella storica superfestivi: la colonna unica
+  // "31 Dic - 1 Gen" è stata divisa in due colonne separate, "1 Gennaio"
+  // (nella riga dell'anno nuovo) e "31 Dicembre" (in fondo alla riga
+  // dell'anno, dopo "25-26 Dicembre"), così la stessa persona compare nella
+  // riga giusta per ciascuna delle due date, invece che accorpata in una
+  // riga sola potenzialmente ambigua. Vedi Code.gs per il dettaglio.
+  // 1.5.6 (28 set 2026): rimodulazione richiesta da Enrico. 1) Superfestivo
+  // 8/12/2026 da CINQUEGRANA a DOLABELLI (che nel 2026 fa cosi' il suo secondo
+  // superfestivo, dopo il 6/1; Cinquegrana resta comunque con uno nel 2026,
+  // 1 Maggio, fuori dal calendario qui gestito). 2) Nuova regola permanente:
+  // chi fa il turno del 31/12 fa anche l'1/1 successivo — per il Capodanno
+  // 2026-27, 28-30/12 resta a DALLAI (blocco infrasettimanale accorciato a 3
+  // giorni) e dal 31/12 al 3/1 passa a SARTI (deroga ai confini normali del
+  // blocco). 3) Corretto un bug preesistente (mai segnalato prima): il blocco
+  // di DELLA VALLE per Pasqua/Pasquetta 2027 si estendeva per errore fino
+  // all'1/4 invece di fermarsi al 29/3; 30/3-1/4/2027 va ora a DALLAI.
+  // Di conseguenza ricalcolata a cascata tutta la rotazione turni dal
+  // 7/12/2026 al 31/12/2027 (ottobre e novembre 2026 restano invariati,
+  // "già divulgati" e comunque non toccati dal ricalcolo perché precedenti
+  // nel tempo). Aggiornate anche le due voci non allineate della tabella
+  // storica superfestivi 2022-2034 (8 Dicembre 2026 e 31 Dic-1 Gen 2027,
+  // quest'ultima mai corretta dal ricalcolo del 24/09) e il pannello
+  // "Alternanza completa turni" per lo stesso periodo. Dettagli completi in
+  // Code.gs. La coda dei superfestivi dal 2028 NON è stata ritoccata.
+  // 1.5.5 (25 set 2026): decima data del pomeriggio prefestivo, sfuggita alle
+  // prime 9: 31/12/2027 (vigilia di Capodanno), mai segnalata perche' il
+  // giorno dopo (1/1/2028) e' fuori dal calendario ott.2026-dic.2027 gestito.
+  // Segnalata da Enrico. Aggiunta in SEED_ROWS e nei bundle HTML.
+  // 1.5.4 (25 set 2026): riallineamento dopo lavoro parallelo fatto in un'altra
+  // chat il 24/09 (correzione pensionamento NESI, assegnazione Angione/Dolabelli
+  // 5-11/10 e ricalcolo a cascata). In quel ricalcolo la regola del pomeriggio
+  // prefestivo infrasettimanale (vedi 14/09) era andata persa su 5 delle 9 date:
+  // 24/12/2026, 31/12/2026, 30/04/2027, 07/12/2027, 24/12/2027. Aggiunta di
+  // nuovo qui e in Code.gs SEED_ROWS. Ripristinato anche il valore reale di
+  // SECRET_RIPRISTINO in Code.gs (era tornato al placeholder di default).
+  // 1.5.3 (16 set 2026): "Ripristina turni previsti" non richiede più prima lo
+  // sblocco turni (mugello): è un'azione indipendente, protetta solo dalla sua
+  // password dedicata (SECRET_RIPRISTINO), chiesta subito dopo l'avviso.
+  // 1.5.2 (16 set 2026): aggiunta al testo dell'avviso di "Ripristina turni
+  // previsti" la frase "È necessaria l'abilitazione della Direzione", su
+  // richiesta esplicita. Nota: resta un promemoria testuale, come la password
+  // stessa non c'è nessuna verifica automatica di un'autorizzazione reale.
+  // 1.5.1 (16 set 2026): "Ripristina turni previsti" ora chiede, oltre allo
+  // sblocco normale, una SECONDA password dedicata (diversa da quella dei
+  // turni, vedi SECRET_RIPRISTINO in Code.gs) e mostra un avviso più esplicito
+  // sull'irreversibilità dell'azione prima di procedere. La vista locale si
+  // aggiorna solo dopo la conferma del server, non più subito (evita di
+  // mostrare un ripristino "riuscito" quando in realtà la password era
+  // sbagliata e sul foglio non era cambiato nulla).
+  // 1.5.0 (14 set 2026): questa app diventa la pagina centrale che viene
+  // condivisa; rubrica e dashboard sono state spostate nella sottocartella
+  // non_toccare/ (deve stare accanto a questo file, con la struttura intatta
+  // su qualunque hosting). Aggiunto il menu a tendina "🔗 Altri strumenti" in
+  // toolbar con i link alle due pagine; i link nella sezione "Coordinatori in
+  // turnazione" aggiornati allo stesso percorso.
+  // 1.4.1 (14 set 2026): aggiunto il collegamento alla nuova dashboard turni
+  // (dashboard_turni.html), che riepiloga i turni svolti da ogni coordinatore
+  // a confronto con quelli previsti. Nessuna modifica ai dati di questa app.
+  // 1.3.0 (13 set 2026): rimessa la funzione "Annulla ultima modifica" (si era
+  // persa nel passaggio alla versione con rubrica separata); corretto un
+  // errore di calcolo per cui un superfestivo a cavallo tra due tipi di turno
+  // (es. Pasqua-weekend seguita da Pasquetta-infrasettimanale) poteva
+  // assegnare il secondo giorno alla persona sbagliata.
+  // 1.2.1: collegamento diretto alla rubrica contatti (si apre in una scheda
+  // separata, per non perdere eventuali modifiche turno in corso).
+  // 1.4.0 (14 set 2026): corretto lo schema previsti: quando un festivo cade
+  // infrasettimanale (non sabato/domenica), il giorno prima ora prevede anche
+  // il pomeriggio oltre alla notte già prevista (stessa persona di entrambi i
+  // turni). Nove date coinvolte nel calendario 2026-2027, vedi elenco dato a
+  // Enrico in chat. Corretto anche in Code.gs (SEED_ROWS), altrimenti
+  // "Ripristina turni previsti" avrebbe rimesso questi pomeriggi vuoti.
+  // 1.2.0: ripristinato lo sblocco con password per modificare i turni
+  // (la password è verificata dal server, vedi SECRET_TURNI in Code.gs).
+  // 1.1.0: rubrica contatti spostata in rubrica_coordinatori.html (unico
+  // punto di modifica); qui resta solo l'elenco di chi è in turnazione.
+  var APP_VERSION = '1.5.12';
+  var APP_DATA_AGGIORNAMENTO = '5 dicembre 2026';
+  var APP_AUTORE = 'Enrico Dolabelli';
+  document.getElementById('footer-credito').textContent =
+    'Realizzato da ' + APP_AUTORE + ' — v' + APP_VERSION + ' (aggiornato il ' + APP_DATA_AGGIORNAMENTO + ')';
+
+  var schedule = null;
+  var selectedMonthIdx = 0;
+  var modalitaCondivisa = false;
+
+  // ---------- Sblocco modifica turni ----------
+  // La password non è salvata da nessuna parte (né su disco né in
+  // localStorage): resta solo in questa variabile finché la pagina è
+  // aperta, e viene inviata al server solo al momento del salvataggio.
+  // Il server (Code.gs, costante SECRET_TURNI) è l'unico a verificarla
+  // davvero: se è sbagliata la modifica viene rifiutata e l'app si
+  // riblocca automaticamente.
+  var turniSbloccati = false;
+  var secretTurni = '';
+
+  function aggiornaBottoneSblocco(){
+    var btn = document.getElementById('btn-sblocca');
+    if (!btn) return;
+    if (turniSbloccati){
+      btn.textContent = '🔓 Modifica turni sbloccata';
+      btn.classList.add('sbloccato');
+      btn.title = 'Clic per bloccare di nuovo la modifica dei turni';
+    } else {
+      btn.textContent = '🔒 Sblocca modifica turni';
+      btn.classList.remove('sbloccato');
+      btn.title = 'I turni sono protetti da password: sblocca per poterli modificare';
+    }
+  }
+
+  function richiediSblocco(){
+    if (turniSbloccati) return true;
+    var pwd = prompt('Password per modificare i turni:');
+    if (pwd === null || pwd === '') return false;
+    secretTurni = pwd;
+    turniSbloccati = true;
+    aggiornaBottoneSblocco();
+    if (schedule) renderCalendar();
+    return true;
+  }
+
+  function riblocca(messaggio){
+    turniSbloccati = false;
+    secretTurni = '';
+    aggiornaBottoneSblocco();
+    if (schedule) renderCalendar();
+    if (messaggio) setStato(messaggio, false, true);
+  }
+
+  document.getElementById('btn-sblocca').addEventListener('click', function(){
+    if (turniSbloccati){
+      riblocca();
+    } else {
+      richiediSblocco();
+    }
+  });
+
+  // Menu "Altri strumenti" (rubrica + dashboard, ora nella cartella non_toccare/)
+  document.getElementById('btn-menu-strumenti').addEventListener('click', function(e){
+    e.stopPropagation();
+    var dd = document.getElementById('dropdown-strumenti');
+    dd.style.display = (dd.style.display === 'none') ? 'block' : 'none';
+  });
+  document.addEventListener('click', function(){
+    document.getElementById('dropdown-strumenti').style.display = 'none';
+  });
+
+  // Un coordinatore con partecipa_reperibilita === false è gestito solo nella
+  // rubrica generale (rubrica_coordinatori.html): non compare qui né nella
+  // scheda contatti né nei menu di assegnazione turno. Il campo assente
+  // (dati vecchi/non ancora migrati) vale come partecipante, per compatibilità.
+  function partecipaReperibilita(c){ return c.partecipa_reperibilita !== false; }
+
+  var COGNOMI = COORDINATORI.filter(partecipaReperibilita).map(function(c){ return c.cognome; }).sort();
+
+  function pad2(n){ return (n<10 ? '0' : '') + n; }
+  function isoDate(y,m,d){ return y + '-' + pad2(m) + '-' + pad2(d); }
+  function daysInMonth(y,m){ return new Date(y, m, 0).getDate(); }
+  function cloneSchedule(s){ return JSON.parse(JSON.stringify(s)); }
+
+  function getApiUrl(){
+    if (API_URL) return API_URL;
+    try{ return window.localStorage.getItem(LOCAL_URL_KEY) || ""; }catch(e){ return ""; }
+  }
+  function setApiUrl(url){
+    try{ window.localStorage.setItem(LOCAL_URL_KEY, url); }catch(e){}
+  }
+
+  // ---------- Caricamento dati ----------
+  function loadSchedule(){
+    var url = getApiUrl();
+    if (!url){
+      schedule = cloneSchedule(DEFAULT_SCHEDULE);
+      modalitaCondivisa = false;
+      mostraConfigurazione();
+      render();
+      return;
+    }
+    setStato('Aggiornamento dal foglio condiviso...', false);
+    fetch(url)
+      .then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
+      .then(function(data){
+        var turni = data && data.turni ? data.turni : data; // compatibilita' con vecchie versioni dello script
+        schedule = mergeWithDefaults(turni);
+        if (data && Array.isArray(data.coordinatori) && data.coordinatori.length){
+          COORDINATORI = data.coordinatori;
+          COGNOMI = COORDINATORI.filter(partecipaReperibilita).map(function(c){ return c.cognome; }).sort();
+        }
+        modalitaCondivisa = true;
+        nascondiErroreConnessione();
+        setStato('Sincronizzato con il foglio condiviso', true);
+        render();
+      })
+      .catch(function(err){
+        console.error(err);
+        schedule = cloneSchedule(DEFAULT_SCHEDULE);
+        modalitaCondivisa = false;
+        mostraErroreConnessione();
+        setStato('Impossibile raggiungere il foglio condiviso — dati previsti locali', false, true);
+        render();
+      });
+  }
+
+  function mergeWithDefaults(saved){
+    var out = cloneSchedule(DEFAULT_SCHEDULE);
+    Object.keys(saved || {}).forEach(function(k){
+      if (out[k]) out[k] = saved[k];
+    });
+    return out;
+  }
+
+  // ---------- Salvataggio di un singolo turno ----------
+  function saveTurno(key, turno, persona){
+    var url = getApiUrl();
+    if (!url){
+      setStato('Modifica salvata solo su questo browser (nessun collegamento configurato)', false, true);
+      return;
+    }
+    setStato('Salvataggio...', false);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ data:key, turno:turno, persona:persona || '', secret:secretTurni })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(r){
+      if (r && r.ok){ setStato('Salvato sul foglio condiviso', true); }
+      else {
+        var msg = (r && r.errore) ? r.errore : '';
+        setStato('Errore di salvataggio: ' + msg, false, true);
+        if (msg.indexOf('password') !== -1) riblocca('Password errata: la modifica turni è stata ribloccata.');
+      }
+    })
+    .catch(function(err){
+      console.error(err);
+      setStato('Salvataggio non riuscito (verifica la connessione)', false, true);
+    });
+  }
+
+  function resetMeseRemoto(daKey, aKey, secretRipristino){
+    var url = getApiUrl();
+    if (!url) return Promise.resolve();
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ azione:'reset_mese', da:daKey, a:aKey, secret:secretRipristino })
+    }).then(function(res){ return res.json(); });
+  }
+
+  function setStato(testo, ok, errore){
+    var el = document.getElementById('stato-testo');
+    var dot = document.querySelector('.stato-salvataggio .dot');
+    if (!el || !dot) return;
+    el.textContent = testo;
+    dot.style.background = errore ? '#a4432b' : (ok ? '#3f7d5c' : '#c9a227');
+  }
+
+  // ---------- Banner di configurazione / errore ----------
+  function mostraConfigurazione(){
+    var box = document.getElementById('config-box');
+    box.style.display = 'block';
+    document.getElementById('config-input').value = '';
+  }
+  function nascondiErroreConnessione(){
+    document.getElementById('config-box').style.display = 'none';
+  }
+  function mostraErroreConnessione(){
+    var box = document.getElementById('config-box');
+    box.style.display = 'block';
+    document.getElementById('config-titolo').textContent = 'Foglio condiviso non raggiungibile';
+    document.getElementById('config-sotto').textContent = "Verifica l'indirizzo qui sotto, oppure continua in modalità locale (le modifiche resteranno solo su questo browser).";
+  }
+
+  document.getElementById('config-salva').addEventListener('click', function(){
+    var val = document.getElementById('config-input').value.trim();
+    if (!val) return;
+    setApiUrl(val);
+    loadSchedule();
+  });
+  document.getElementById('config-ignora').addEventListener('click', function(){
+    document.getElementById('config-box').style.display = 'none';
+  });
+
+  // ---------- Rendering ----------
+  function populateMonthSelect(){
+    var sel = document.getElementById('mese-select');
+    sel.innerHTML = '';
+    MONTHS.forEach(function(mo, idx){
+      var opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = mo.label;
+      sel.appendChild(opt);
+    });
+    sel.value = selectedMonthIdx;
+  }
+
+  function optionsHTML(selected, allowEmpty){
+    var html = '';
+    if (allowEmpty) html += '<option value="">—</option>';
+    COGNOMI.forEach(function(c){
+      html += '<option value="'+c+'"' + (c===selected ? ' selected' : '') + '>' + c + '</option>';
+    });
+    // Un turno passato può essere ancora assegnato a un coordinatore nel
+    // frattempo escluso dalla pronta disponibilità (partecipa_reperibilita
+    // = false): non è più tra le scelte proponibili (COGNOMI), ma va
+    // comunque mostrato qui per non perdere/falsare il dato storico.
+    if (selected && COGNOMI.indexOf(selected) === -1){
+      html += '<option value="'+selected+'" selected>'+selected+'</option>';
+    }
+    return html;
+  }
+
+  function renderCalendar(){
+    var mo = MONTHS[selectedMonthIdx];
+    document.getElementById('badge-periodo').textContent = mo.label.toUpperCase();
+    document.getElementById('sotto-mese').textContent = mo.label;
+
+    var tbody = document.getElementById('calendario-body');
+    tbody.innerHTML = '';
+    var n = daysInMonth(mo.y, mo.m);
+
+    for (var d=1; d<=n; d++){
+      var key = isoDate(mo.y, mo.m, d);
+      var rec = schedule[key];
+      if (!rec) continue;
+
+      var defRec = DEFAULT_SCHEDULE[key];
+      var tr = document.createElement('tr');
+      var classes = [];
+      if (rec.festivo) classes.push('festivo');
+      if (rec.superfestivo) classes.push('superfestivo');
+      if (rec.giorno_settimana === 'Domenica') classes.push('domenica');
+      tr.className = classes.join(' ');
+
+      var tdGiorno = document.createElement('td');
+      tdGiorno.className = 'col-giorno';
+      tdGiorno.innerHTML = '<span class="giorno-cella"><span class="num">'+pad2(d)+'</span><span class="gg">'+rec.giorno_settimana.slice(0,3)+'</span></span>';
+      tr.appendChild(tdGiorno);
+
+      var tdTag = document.createElement('td');
+      tdTag.className = 'col-festivo-tag';
+      if (rec.superfestivo){
+        tdTag.innerHTML = '<span class="tag-festivo tag-superfestivo">Superfestivo</span>';
+      } else if (rec.festivo){
+        tdTag.innerHTML = '<span class="tag-festivo">Festivo</span>';
+      }
+      tr.appendChild(tdTag);
+
+      ['mattina','pomeriggio','notte'].forEach(function(turno){
+        var td = document.createElement('td');
+        td.className = 'col-turno';
+        var nonPrevisto = (defRec[turno] === null) && (rec[turno] === null || rec[turno] === undefined || rec[turno] === '');
+
+        var sel = document.createElement('select');
+        sel.className = 'turno-select';
+        sel.setAttribute('data-key', key);
+        sel.setAttribute('data-turno', turno);
+
+        if (nonPrevisto){
+          sel.classList.add('non-previsto');
+          sel.innerHTML = '<option value="">non previsto</option>';
+          sel.disabled = true;
+        } else {
+          var current = rec[turno] || '';
+          sel.innerHTML = optionsHTML(current, true);
+          if (current && current !== defRec[turno]) sel.classList.add('modificato');
+          sel.addEventListener('change', onTurnoChange);
+          // Finché la modifica turni non è sbloccata (password), i menu
+          // restano disabilitati: si può solo consultare lo schema.
+          if (!turniSbloccati) sel.disabled = true;
+        }
+        td.appendChild(sel);
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    }
+
+    renderCalendarPrint(mo, n);
+  }
+
+  function renderCalendarPrint(mo, n){
+    mo = mo || MONTHS[selectedMonthIdx];
+    n = n || daysInMonth(mo.y, mo.m);
+    function meta(rec){
+      if (rec.superfestivo) return ' <span class="tag-mini">S</span>';
+      if (rec.festivo) return ' <span class="tag-mini">F</span>';
+      return '';
+    }
+    var html = '<table><thead><tr><th class="c-data">Data</th><th>Mattina</th><th>Pomeriggio</th><th>Notte</th></tr></thead><tbody>';
+    for (var d = 1; d <= n; d++){
+      var key = isoDate(mo.y, mo.m, d);
+      var rec = schedule[key];
+      if (!rec) continue;
+      var cls = [];
+      if (rec.festivo) cls.push('festivo');
+      if (rec.superfestivo) cls.push('superfestivo');
+      html += '<tr class="'+cls.join(' ')+'">' +
+        '<td>'+pad2(d)+' '+rec.giorno_settimana.slice(0,3)+meta(rec)+'</td>' +
+        '<td>'+(rec.mattina || '')+'</td>' +
+        '<td>'+(rec.pomeriggio || '')+'</td>' +
+        '<td>'+(rec.notte || '')+'</td>' +
+      '</tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById('calendario-stampa').innerHTML = html;
+  }
+
+  var undoStack = [];
+
+  function onTurnoChange(ev){
+    var sel = ev.target;
+    var key = sel.getAttribute('data-key');
+    var turno = sel.getAttribute('data-turno');
+    var valorePrecedente = schedule[key][turno];
+    var val = sel.value || null;
+    schedule[key][turno] = val;
+    var defRec = DEFAULT_SCHEDULE[key];
+    if (val && val !== defRec[turno]) sel.classList.add('modificato');
+    else sel.classList.remove('modificato');
+    saveTurno(key, turno, val);
+
+    undoStack.push({ key:key, turno:turno, valorePrecedente:valorePrecedente });
+    if (undoStack.length > 20) undoStack.shift();
+    aggiornaBottoneAnnulla();
+  }
+
+  function aggiornaBottoneAnnulla(){
+    var btn = document.getElementById('btn-annulla');
+    if (btn) btn.disabled = (undoStack.length === 0);
+  }
+
+  document.getElementById('btn-annulla').addEventListener('click', function(){
+    if (undoStack.length === 0) return;
+    if (!richiediSblocco()) return;
+    var ultima = undoStack.pop();
+    aggiornaBottoneAnnulla();
+    schedule[ultima.key][ultima.turno] = ultima.valorePrecedente;
+    renderCalendar();
+    saveTurno(ultima.key, ultima.turno, ultima.valorePrecedente);
+  });
+
+  // I contatti si modificano solo in rubrica_coordinatori.html (stesso foglio
+  // "Coordinatori"): qui è una lista di sola lettura di chi è in turnazione.
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  // Fail-closed (al contrario di partecipaReperibilita): cella vuota/assente
+  // = FALSE. Vedi commento su CCOLS.mostraSemprePD in Code.gs. Indipendente
+  // da partecipaReperibilita: serve per recapiti che NON sono persone in
+  // turnazione (es. un cellulare condiviso tra i reperibili) ma che devono
+  // comunque comparire qui, senza entrare nei menu di assegnazione turno
+  // (quelli restano filtrati solo da partecipaReperibilita, vedi COGNOMI).
+  function mostraSemprePD(c){ return c.mostra_sempre_pd === true; }
+
+  function renderListaCoordinatoriTurno(){
+    var wrap = document.getElementById('lista-coordinatori-turno');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var visibili = COORDINATORI.filter(function(c){ return partecipaReperibilita(c) || mostraSemprePD(c); });
+    // I coordinatori veri restano in ordine alfabetico; i recapiti mostrati
+    // solo grazie a MostraSemprePD (non partecipano ai turni) vanno sempre
+    // in fondo all'elenco, come richiesto da Enrico il 29/09/2026 —
+    // indipendentemente dal cognome.
+    visibili.sort(function(a,b){
+      var aExtra = mostraSemprePD(a) && !partecipaReperibilita(a);
+      var bExtra = mostraSemprePD(b) && !partecipaReperibilita(b);
+      if (aExtra !== bExtra) return aExtra ? 1 : -1;
+      return (a.cognome||'').localeCompare(b.cognome||'', 'it');
+    });
+    visibili.forEach(function(c){
+      var extra = mostraSemprePD(c) && !partecipaReperibilita(c);
+      var tel = [c.tel1, c.tel2].filter(Boolean).join(' · ');
+      var chip = document.createElement('div');
+      chip.className = 'chip-coordinatore' + (extra ? ' chip-recapito-speciale' : '');
+      chip.innerHTML =
+        '<span class="cognome">'+escapeHtml(c.cognome)+'</span>' +
+        '<span class="nome">'+escapeHtml(c.nome)+'</span>' +
+        '<span class="tel">'+escapeHtml(tel)+'</span>';
+      wrap.appendChild(chip);
+    });
+  }
+
+  function renderSuperfestiviStorico(){
+    var dati = BUNDLE.superfestivi_storico;
+    if (!dati) return;
+    var thead = document.getElementById('superfestivi-storico-head');
+    thead.innerHTML = '<th>Anno</th>' + dati.headers.map(function(h){ return '<th>'+h+'</th>'; }).join('');
+
+    var oggiAnno = 2026; // periodo di riferimento gestito da questa app
+    var tbody = document.getElementById('superfestivi-storico-body');
+    tbody.innerHTML = '';
+    dati.anni.forEach(function(riga){
+      var tr = document.createElement('tr');
+      if (riga.anno === 2026 || riga.anno === 2027) tr.className = 'anno-corrente';
+      else if (riga.valori.every(function(v){ return !v; })) tr.className = 'anno-futuro';
+      var celle = '<td><b>'+riga.anno+'</b></td>';
+      riga.valori.forEach(function(v){
+        celle += v ? ('<td class="persona">'+v+'</td>') : '<td class="cella-vuota">—</td>';
+      });
+      tr.innerHTML = celle;
+      tbody.appendChild(tr);
+    });
+
+    var coda = document.getElementById('superfestivi-coda');
+    coda.innerHTML = dati.coda.map(function(c){
+      return '<span class="pos"><b>'+c.pos+'.</b>'+c.nome+'</span>';
+    }).join('');
+  }
+
+  function renderAlternanza(){
+    var dati = BUNDLE.alternanza;
+    if (!dati) return;
+    var tbody = document.getElementById('alternanza-body');
+    tbody.innerHTML = '';
+    dati.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>'+r.settimana+'</td>' +
+        '<td class="persona-infra">'+r.infra+'</td>' +
+        '<td class="persona-weekend">'+r.weekend+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render(){
+    populateMonthSelect();
+    renderCalendar();
+    renderListaCoordinatoriTurno();
+    renderSuperfestiviStorico();
+    renderAlternanza();
+  }
+
+  // ---------- Navigazione ----------
+  function goToMonth(idx){
+    if (idx < 0 || idx >= MONTHS.length) return;
+    selectedMonthIdx = idx;
+    document.getElementById('mese-select').value = idx;
+    renderCalendar();
+  }
+
+  document.getElementById('btn-mese-prec').addEventListener('click', function(){ goToMonth(selectedMonthIdx-1); });
+  document.getElementById('btn-mese-succ').addEventListener('click', function(){ goToMonth(selectedMonthIdx+1); });
+  document.getElementById('mese-select').addEventListener('change', function(e){ goToMonth(parseInt(e.target.value,10)); });
+
+  document.getElementById('btn-aggiorna').addEventListener('click', function(){
+    loadSchedule();
+  });
+
+  document.getElementById('btn-ripristina').addEventListener('click', function(){
+    var mo = MONTHS[selectedMonthIdx];
+    // Azione indipendente dallo sblocco turni (16/09/2026): "Ripristina turni
+    // previsti" NON richiede prima "Sblocca modifica turni" (mugello, nota a
+    // tutti). Ha una sua password dedicata, SECRET_RIPRISTINO in Code.gs, nota
+    // solo a chi è autorizzato al ripristino, chiesta subito dopo l'avviso.
+    var avviso = 'ATTENZIONE! Questa è una modifica importante. È necessaria l\'abilitazione della Direzione.\n\n' +
+      'Questa azione CANCELLA in modo IRREVERSIBILE tutte le modifiche manuali fatte a ' +
+      mo.label + ' su TUTTI i dispositivi (anche quelle di altri coordinatori), riportando il mese ai turni previsti di partenza. Non è annullabile con "Annulla ultima modifica".\n\n' +
+      'Se sei autorizzato e sicuro, inserisci la password di ripristino (diversa da quella di sblocco turni):';
+    var pwdRipristino = prompt(avviso);
+    if (pwdRipristino === null || pwdRipristino === '') return;
+    var ok = confirm('Ultima conferma: ripristinare davvero i turni previsti di ' + mo.label + '? Le modifiche manuali di questo mese andranno perse per sempre.');
+    if (!ok) return;
+    var n = daysInMonth(mo.y, mo.m);
+    var daKey = isoDate(mo.y, mo.m, 1);
+    var aKey = isoDate(mo.y, mo.m, n);
+    setStato('Ripristino in corso...', false);
+    // La vista locale si aggiorna solo DOPO la conferma del server (prima si
+    // rischiava di mostrare il ripristino anche quando la password era
+    // sbagliata e sul foglio non era cambiato nulla).
+    resetMeseRemoto(daKey, aKey, pwdRipristino).then(function(r){
+      if (r && r.ok){
+        for (var d=1; d<=n; d++){
+          var key = isoDate(mo.y, mo.m, d);
+          if (DEFAULT_SCHEDULE[key]) schedule[key] = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE[key]));
+        }
+        renderCalendar();
+        setStato('Turni previsti ripristinati', true);
+      } else {
+        var msg = (r && r.errore) ? r.errore : '';
+        setStato('Ripristino non riuscito: ' + msg, false, true);
+      }
+    }).catch(function(){
+      setStato('Ripristino non riuscito', false, true);
+    });
+  });
+
+  document.getElementById('btn-pdf').addEventListener('click', function(){
+    aggiornaDataStampa();
+    window.print();
+  });
+
+  // Stampa dedicata dell'alternanza completa: attiva la modalità
+  // body.stampa-alternanza (vedi CSS @media print), apre il pannello se chiuso,
+  // e ripristina tutto a stampa finita (o annullata: afterprint scatta comunque).
+  document.getElementById('btn-stampa-alternanza').addEventListener('click', function(){
+    var pannello = document.getElementById('dettaglio-alternanza');
+    var eraAperto = pannello.open;
+    pannello.open = true;
+    document.body.classList.add('stampa-alternanza');
+    aggiornaDataStampa();
+    var ripristina = function(){
+      document.body.classList.remove('stampa-alternanza');
+      pannello.open = eraAperto;
+      window.removeEventListener('afterprint', ripristina);
+    };
+    window.addEventListener('afterprint', ripristina);
+    window.print();
+  });
+
+  function aggiornaDataStampa(){
+    renderCalendarPrint(); // garantisce che il PDF rifletta sempre l'ultimo turno modificato
+    var giorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+    var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    var now = new Date();
+    var testo = 'Stampato ' + giorni[now.getDay()] + ' ' + now.getDate() + ' ' + mesi[now.getMonth()] + ' ' + now.getFullYear() +
+      ' alle ' + (now.getHours()<10?'0':'') + now.getHours() + ':' + (now.getMinutes()<10?'0':'') + now.getMinutes() +
+      '  ·  Realizzato da ' + APP_AUTORE + '  ·  v' + APP_VERSION + ' (' + APP_DATA_AGGIORNAMENTO + ')';
+    document.getElementById('piede-stampa').textContent = testo;
+  }
+
+  document.getElementById('btn-esporta').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(schedule, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'reperibilita-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('input-importa').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var imported = JSON.parse(reader.result);
+        schedule = mergeWithDefaults(imported);
+        renderCalendar();
+        alert('Dati importati in locale. Per condividerli con il gruppo, ripeti manualmente le modifiche importanti nel foglio condiviso.');
+      }catch(err){
+        alert('File non valido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ---------- Avvio ----------
+  // Si apre sul mese in corso (5/12/2026). Prima dell'inizio del calendario
+  // gestito apre il primo mese, dopo la fine apre l'ultimo.
+  function indiceMeseCorrente(){
+    var oggi = new Date(), y = oggi.getFullYear(), m = oggi.getMonth() + 1;
+    for (var i = 0; i < MONTHS.length; i++){
+      if (MONTHS[i].y === y && MONTHS[i].m === m) return i;
+    }
+    var primo = MONTHS[0], ultimo = MONTHS[MONTHS.length - 1];
+    if (y * 12 + m < primo.y * 12 + primo.m) return 0;
+    if (y * 12 + m > ultimo.y * 12 + ultimo.m) return MONTHS.length - 1;
+    return 0;
+  }
+  selectedMonthIdx = indiceMeseCorrente();
+  loadSchedule();
+  window.addEventListener('beforeprint', aggiornaDataStampa);
+
+})();
+
+</script>
+</body>
+</html>
